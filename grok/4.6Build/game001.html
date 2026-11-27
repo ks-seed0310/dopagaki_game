@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ドパスタークエスト</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23e8b86d'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #10182c;
+  --surface: #1a2340;
+  --elev: #243056;
+  --fg: #f4f1ea;
+  --muted: #a8b0c4;
+  --subtle: #7e879c;
+  --accent: #ff6b6b;
+  --mint: #3ecf8e;
+  --gold: #e8b86d;
+  --line: rgba(244, 241, 234, 0.14);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--fg); }
+body {
+  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  line-height: 1.45;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 1.4rem; font-weight: 500; letter-spacing: -0.02em; }
+h2 { font-size: 1.05rem; font-weight: 500; }
+.muted { color: var(--muted); }
+.sub { color: var(--subtle); font-size: 0.75rem; }
+.num { font-variant-numeric: tabular-nums; }
+.wrap { max-width: 32rem; margin: 0 auto; padding: 1.1rem 1rem 2.2rem; min-height: 100dvh; }
+.sky {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 2rem 1.2rem 2.2rem;
+  text-align: center;
+  background:
+    radial-gradient(circle at 18% 16%, rgba(255, 214, 120, 0.35), transparent 8%),
+    radial-gradient(circle at 78% 22%, rgba(255, 255, 255, 0.7), transparent 2px),
+    radial-gradient(circle at 62% 12%, rgba(255, 255, 255, 0.8), transparent 1.5px),
+    radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.65), transparent 1.5px),
+    radial-gradient(circle at 88% 40%, rgba(255, 255, 255, 0.5), transparent 1.5px),
+    linear-gradient(#10182c 0%, #24325c 42%, #2a6b45 100%);
+}
+.hero {
+  width: 148px;
+  height: 128px;
+  margin: 0 auto 0.8rem;
+  position: relative;
+}
+.hero .face {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 8px;
+  height: 96px;
+  border-radius: 46% 46% 44% 44%;
+  background: radial-gradient(circle at 35% 32%, #fff3c4, #f0c36a 46%, #e08a3c 80%);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+.hero .ear {
+  position: absolute;
+  top: 8px;
+  width: 34px;
+  height: 42px;
+  background: #e7b15a;
+  border-radius: 40% 40% 20% 20%;
+}
+.hero .ear.l { left: 28px; transform: rotate(-16deg); }
+.hero .ear.r { right: 28px; transform: rotate(16deg); }
+.hero .eye {
+  position: absolute;
+  top: 58px;
+  width: 8px;
+  height: 10px;
+  background: #1a1420;
+  border-radius: 50%;
+}
+.hero .eye.l { left: 54px; }
+.hero .eye.r { right: 54px; }
+.kicker { letter-spacing: 0.28em; font-size: 0.68rem; color: var(--muted); margin-bottom: 0.35rem; }
+.lead { max-width: 22rem; color: var(--muted); font-size: 0.92rem; margin-top: 0.45rem; }
+.stack { display: flex; flex-direction: column; gap: 0.65rem; width: min(100%, 22rem); margin-top: 1.4rem; }
+.panel {
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.9rem;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0.65rem 1rem;
+  background: var(--fg);
+  color: #141824;
+  font-weight: 500;
+  text-decoration: none;
+  text-align: center;
+}
+.btn.ghost { background: var(--elev); color: var(--fg); border: 1px solid var(--line); }
+.btn.mint { background: var(--mint); color: #06281a; }
+.btn.wide { width: 100%; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.back { background: transparent; border: 0; color: var(--muted); padding: 0.2rem 0; min-height: 44px; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.7rem; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem 0.4rem; }
+.stats span { display: block; font-size: 0.65rem; color: var(--muted); }
+.bar { height: 8px; background: var(--elev); border-radius: 99px; overflow: hidden; margin-top: 0.55rem; }
+.bar > i { display: block; height: 100%; background: var(--accent); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-top: 0.85rem; }
+.tile {
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.85rem;
+  min-height: 78px;
+}
+.tile b { display: block; font-weight: 500; }
+.tile span { color: var(--muted); font-size: 0.75rem; }
+.list { display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.8rem; }
+.item {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.7rem 0.8rem;
+}
+.item.on { border-color: var(--fg); background: var(--elev); }
+.lock { opacity: 0.42; }
+.chips { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.7rem; }
+.chip {
+  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.75rem;
+  min-height: 32px;
+}
+.chip.on { background: var(--fg); color: #141824; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.8rem; }
+.unit {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.45rem;
+  text-align: center;
+}
+.unit img { width: 100%; aspect-ratio: 1; border-radius: 10px; background: var(--elev); }
+.unit small { display: block; font-size: 0.68rem; color: var(--muted); }
+.unit.on { outline: 2px solid var(--fg); }
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.1rem;
+  transform: translateX(-50%);
+  background: var(--elev);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.85rem;
+  z-index: 40;
+  pointer-events: none;
+  max-width: min(92vw, 24rem);
+}
+#toast:empty { display: none; }
+#modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 10, 20, 0.66);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+#modal[hidden] { display: none; }
+#modal .panel { width: min(100%, 24rem); max-height: 74dvh; overflow: auto; }
+.stage { position: relative; height: 100dvh; overflow: hidden; background: #10281c; }
+.hud {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.7rem;
+  pointer-events: none;
+}
+.hud button, .hud .pill { pointer-events: auto; }
+.pill {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border-radius: 10px;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.75rem;
+}
+.hp {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  right: 12px;
+  top: 54px;
+  height: 8px;
+  background: var(--elev);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.hp > i { display: block; height: 100%; background: var(--accent); width: 100%; }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgba(10, 14, 28, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+#overlay[hidden] { display: none; }
+#overlay .panel { width: min(100%, 22rem); }
+.play {
+  position: relative;
+  margin-top: 0.7rem;
+  height: 52vh;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--elev);
+}
+.star {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, var(--gold) 55%, #d4783a);
+  transform: translate(-50%, -50%);
+}
+.lanes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-top: 0.6rem; }
+.lane {
+  height: 46vh;
+  border-radius: 12px;
+  background: var(--elev);
+  border: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+.note {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--mint);
+}
+.hitline { position: absolute; left: 0; right: 0; bottom: 16%; height: 3px; background: var(--fg); opacity: 0.7; }
+.board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; margin-top: 0.7rem; }
+.cell {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--elev);
+  font-weight: 500;
+}
+.cell.on { outline: 2px solid var(--fg); }
+.fishbar { height: 28px; border-radius: 99px; background: linear-gradient(90deg, #243056, #3ecf8e 46%, #3ecf8e 54%, #243056); position: relative; margin-top: 1rem; }
+.fishknob { position: absolute; top: -4px; width: 12px; height: 36px; border-radius: 4px; background: var(--fg); }
+.gacha-card {
+  border-radius: 14px;
+  padding: 0.7rem;
+  background: var(--elev);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+input[type="text"], input[type="range"] { width: 100%; }
+input[type="text"] {
+  background: var(--elev);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  min-height: 44px;
+}
+.mt { margin-top: 0.8rem; }
+.gap { display: flex; gap: 0.5rem; }
+.gap > * { flex: 1; }
+@media (max-width: 720px) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<div id="modal" hidden></div>
+<script>
+const DATA = {"UNITS":[{"id":"u01","name":"アメニャン","rarity":"N","role":"atk","atk":6,"hp":3,"spd":2,"luck":1,"skillKey":"shot","skill":"アメショット","desc":"ねこのパン。はじめてのともだち。"},{"id":"u02","name":"キラドリ","rarity":"N","role":"spd","atk":4,"hp":2,"spd":5,"luck":2,"skillKey":"orbit","skill":"はねぼし","desc":"ゼリーのとり。かるくとぶ。"},{"id":"u03","name":"ホシグマ","rarity":"N","role":"hp","atk":5,"hp":7,"spd":1,"luck":1,"skillKey":"shield","skill":"まるまもり","desc":"ほしのくま。だきしめるとあったかい。"},{"id":"u04","name":"ソーダマル","rarity":"N","role":"luck","atk":3,"hp":4,"spd":3,"luck":5,"skillKey":"nova","skill":"しゅわしゅわ","desc":"ソーダのスライム。はじける。"},{"id":"u05","name":"レモンチ","rarity":"N","role":"atk","atk":7,"hp":2,"spd":3,"luck":1,"skillKey":"pierce","skill":"すっぱいビーム","desc":"レモンのひよこ。きりっとする。"},{"id":"u06","name":"ミントフ","rarity":"N","role":"spd","atk":4,"hp":3,"spd":6,"luck":2,"skillKey":"speed","skill":"すずかぜ","desc":"ミントのきつね。すずしい。"},{"id":"u07","name":"チョコリン","rarity":"N","role":"hp","atk":4,"hp":6,"spd":2,"luck":2,"skillKey":"hp","skill":"チョコバリア","desc":"チョコのいぬ。まっちゃがすき。"},{"id":"u08","name":"モモウサギ","rarity":"N","role":"luck","atk":3,"hp":3,"spd":4,"luck":6,"skillKey":"magnet","skill":"ももじしゃく","desc":"ももいろうさぎ。おみやげもち。"},{"id":"u09","name":"ぶどうン","rarity":"N","role":"atk","atk":6,"hp":4,"spd":2,"luck":2,"skillKey":"multi","skill":"ぶどうだん","desc":"ぶどうペンギン。ころころ。"},{"id":"u10","name":"キャラタヌ","rarity":"N","role":"all","atk":5,"hp":5,"spd":3,"luck":3,"skillKey":"gold","skill":"こばんボン","desc":"キャラメルたぬき。おかねにきよい。"},{"id":"u11","name":"アオフクロウ","rarity":"R","role":"luck","atk":5,"hp":4,"spd":3,"luck":7,"skillKey":"crit","skill":"よるのめ","desc":"あおいふくろう。よるに強い。"},{"id":"u12","name":"チャエル","rarity":"R","role":"hp","atk":4,"hp":8,"spd":2,"luck":3,"skillKey":"regen","skill":"ちゃば","desc":"まっちゃのかえる。じわじわなおる。"},{"id":"u13","name":"イチゴヒツジ","rarity":"R","role":"hp","atk":5,"hp":9,"spd":1,"luck":2,"skillKey":"shield","skill":"わたマウンド","desc":"いちごのひつじ。ふわふわ。"},{"id":"u14","name":"コメットワン","rarity":"R","role":"spd","atk":6,"hp":3,"spd":7,"luck":3,"skillKey":"speed","skill":"すいせい脚","desc":"すいせいのこいぬ。はやい。"},{"id":"u15","name":"ニジゴイ","rarity":"R","role":"all","atk":6,"hp":5,"spd":5,"luck":5,"skillKey":"rainbow","skill":"にじいろ","desc":"にじのこい。きせきをおこす。"},{"id":"u16","name":"ギャラオ","rarity":"R","role":"atk","atk":8,"hp":4,"spd":3,"luck":4,"skillKey":"homing","skill":"ぎんがのひとみ","desc":"ぎんがのふくろう。みすえる。"},{"id":"u17","name":"バニラフェ","rarity":"R","role":"luck","atk":5,"hp":4,"spd":5,"luck":8,"skillKey":"magnet","skill":"バニラのふえ","desc":"アイスのようせい。おとしもの好き。"},{"id":"u18","name":"ハチコ","rarity":"R","role":"atk","atk":8,"hp":3,"spd":5,"luck":3,"skillKey":"shot","skill":"ハニーニードル","desc":"はちの子ども。せっせとはたらく。"},{"id":"u19","name":"モチアザラシ","rarity":"R","role":"hp","atk":5,"hp":10,"spd":2,"luck":3,"skillKey":"hp","skill":"もちクッション","desc":"もちもち。すべる。"},{"id":"u20","name":"ブルハリ","rarity":"R","role":"atk","atk":9,"hp":5,"spd":3,"luck":2,"skillKey":"pierce","skill":"はりボール","desc":"あおいはりねずみ。ころがる。"},{"id":"u21","name":"シナリス","rarity":"R","role":"spd","atk":6,"hp":4,"spd":7,"luck":4,"skillKey":"orbit","skill":"シナモンリング","desc":"シナモンのリス。くるくる。"},{"id":"u22","name":"ソーダカワウソ","rarity":"R","role":"luck","atk":5,"hp":5,"spd":6,"luck":7,"skillKey":"gold","skill":"しぶき spec","desc":"ソーダのかわうそ。しぶきがきれい。"},{"id":"u23","name":"キャラパカ","rarity":"SR","role":"hp","atk":6,"hp":12,"spd":2,"luck":4,"skillKey":"shield","skill":"もふシールド","desc":"アルパカ。もふがぶあつい。"},{"id":"u24","name":"グレープウサ","rarity":"SR","role":"spd","atk":7,"hp":5,"spd":8,"luck":5,"skillKey":"speed","skill":"やこうダッシュ","desc":"やこううさぎ。にげるのがうまい。"},{"id":"u25","name":"マンゴインコ","rarity":"SR","role":"atk","atk":10,"hp":4,"spd":6,"luck":4,"skillKey":"multi","skill":"トロピカル","desc":"マンゴーのインコ。うるさい。"},{"id":"u26","name":"ヨーグルトネコ","rarity":"SR","role":"luck","atk":6,"hp":6,"spd":5,"luck":10,"skillKey":"magnet","skill":"くものて","desc":"くものねこ。おかねをひろう。"},{"id":"u27","name":"ホシダンゴ","rarity":"SR","role":"all","atk":8,"hp":8,"spd":5,"luck":6,"skillKey":"nova","skill":"だんごばくはつ","desc":"ほしの団子。三つで満開。"},{"id":"u28","name":"ジェリーロトル","rarity":"SR","role":"hp","atk":6,"hp":11,"spd":4,"luck":5,"skillKey":"regen","skill":"ぷるリジェネ","desc":"ウーパールーパー。ぷるぷる。"},{"id":"u29","name":"ココアオウル","rarity":"SR","role":"atk","atk":11,"hp":6,"spd":3,"luck":5,"skillKey":"crit","skill":"ココアアイ","desc":"ココアのふくろう。にらむ。"},{"id":"u30","name":"ミントパンダ","rarity":"SR","role":"hp","atk":7,"hp":13,"spd":3,"luck":4,"skillKey":"hp","skill":"ひんやり抱","desc":"ミントパンダ。ひんやり。"},{"id":"u31","name":"パインギツネ","rarity":"SR","role":"spd","atk":8,"hp":5,"spd":9,"luck":5,"skillKey":"pierce","skill":"パインエッジ","desc":"パイナップルのきつね。"},{"id":"u32","name":"ギャラバラ","rarity":"SR","role":"all","atk":8,"hp":9,"spd":4,"luck":7,"skillKey":"gold","skill":"おくのて","desc":"ぎんがのカピバラ。のんびり強い。"},{"id":"u33","name":"ゴールドリオン","rarity":"SSR","role":"atk","atk":14,"hp":8,"spd":5,"luck":6,"skillKey":"nova","skill":"おうごんほうこう","desc":"きんのしし。いかりははなやか。"},{"id":"u34","name":"クリスタルドラゴン","rarity":"SSR","role":"atk","atk":13,"hp":10,"spd":4,"luck":5,"skillKey":"pierce","skill":"すいしょうブレス","desc":"とうめいの子竜。"},{"id":"u35","name":"レインボーフェニックス","rarity":"SSR","role":"spd","atk":11,"hp":7,"spd":10,"luck":7,"skillKey":"regen","skill":"にじのさいせい","desc":"やいてもまたうまれる。"},{"id":"u36","name":"コメットホエール","rarity":"SSR","role":"hp","atk":9,"hp":16,"spd":3,"luck":6,"skillKey":"orbit","skill":"すいせいリング","desc":"くじら。そらをおよぐ。"},{"id":"u37","name":"オーロラウルフ","rarity":"SSR","role":"spd","atk":12,"hp":8,"spd":9,"luck":6,"skillKey":"speed","skill":"オーロラ駆け","desc":"きたのかぜのオオカミ。"},{"id":"u38","name":"ネビュラキャット","rarity":"SSR","role":"luck","atk":9,"hp":8,"spd":7,"luck":14,"skillKey":"magnet","skill":"せいうんのて","desc":"くものねこ。うんをつまむ。"},{"id":"u39","name":"ソーラータートル","rarity":"SSR","role":"hp","atk":8,"hp":18,"spd":2,"luck":5,"skillKey":"shield","skill":"たいようこうら","desc":"おそい。まけない。"},{"id":"u40","name":"ルナウサギ","rarity":"SSR","role":"luck","atk":10,"hp":7,"spd":8,"luck":12,"skillKey":"crit","skill":"つきのいちげき","desc":"つきのうさぎ。もちつき。"},{"id":"u41","name":"サンダーラム","rarity":"UR","role":"atk","atk":16,"hp":9,"spd":7,"luck":6,"skillKey":"multi","skill":"いかずち突き","desc":"かみなりのひつじ。"},{"id":"u42","name":"ブロッサムキリン","rarity":"UR","role":"all","atk":13,"hp":12,"spd":6,"luck":10,"skillKey":"rainbow","skill":"はなふぶき","desc":"はなのキリン。まちをてらす。"},{"id":"u43","name":"キャッスルゴーレム","rarity":"UR","role":"hp","atk":10,"hp":22,"spd":2,"luck":4,"skillKey":"shield","skill":"しろのかべ","desc":"おかしのしろがあるく。"},{"id":"u44","name":"プリズムユニコーン","rarity":"UR","role":"spd","atk":14,"hp":10,"spd":10,"luck":9,"skillKey":"homing","skill":"にじのつの","desc":"つのがねがいをきく。"},{"id":"u45","name":"スターシャーク","rarity":"UR","role":"atk","atk":18,"hp":9,"spd":8,"luck":5,"skillKey":"pierce","skill":"ほしのしお","desc":"うみのほしざめ。"},{"id":"u46","name":"フォレストディアー","rarity":"UR","role":"luck","atk":12,"hp":11,"spd":8,"luck":13,"skillKey":"gold","skill":"もりのめぐみ","desc":"きのみをふらすしか。"},{"id":"u47","name":"エクリプスオウル","rarity":"LR","role":"all","atk":16,"hp":14,"spd":8,"luck":12,"skillKey":"crit","skill":"日食の視線","desc":"まんげつのふくろう。まばたきしない。"},{"id":"u48","name":"スーパーノヴァ","rarity":"LR","role":"atk","atk":20,"hp":12,"spd":9,"luck":10,"skillKey":"nova","skill":"ほしのさいご","desc":"いちばんあかるいともだち。"}],"WEAPONS":[{"id":"w01","name":"ほしのえだ","rarity":"N","atk":8,"rate":1,"pierce":1,"desc":"拾ったえだ。まだあたたかい。","hue":42},{"id":"w02","name":"キャンディハンマー","rarity":"N","atk":12,"rate":0.7,"pierce":1,"desc":"あまい。おもい。","hue":350},{"id":"w03","name":"ラムネスリング","rarity":"N","atk":7,"rate":1.4,"pierce":1,"desc":"しゅわっととぶ。","hue":200},{"id":"w04","name":"クラッカーぼう","rarity":"N","atk":9,"rate":1.1,"pierce":1,"desc":"おいわいの音。","hue":18},{"id":"w05","name":"ミントダガー","rarity":"R","atk":11,"rate":1.5,"pierce":1,"desc":"すずしい一突き。","hue":160},{"id":"w06","name":"チョコクロスボウ","rarity":"R","atk":14,"rate":0.9,"pierce":2,"desc":"あまくてとおい。","hue":25},{"id":"w07","name":"ゼリーシールド","rarity":"R","atk":6,"rate":1.2,"pierce":1,"desc":"まもりがすこし増える。","hue":280},{"id":"w08","name":"ソーダキャノン","rarity":"R","atk":16,"rate":0.6,"pierce":2,"desc":"しぶきが大きい。","hue":195},{"id":"w09","name":"スターワンド","rarity":"SR","atk":15,"rate":1.3,"pierce":2,"desc":"ほんとうのまほうのつえ。","hue":48},{"id":"w10","name":"にじのリボン","rarity":"SR","atk":13,"rate":1.6,"pierce":2,"desc":"ひらひらが凶器。","hue":310},{"id":"w11","name":"オーブンミトン","rarity":"SR","atk":18,"rate":0.8,"pierce":1,"desc":"ほかほかパンチ。","hue":12},{"id":"w12","name":"としょかんのしおり","rarity":"SR","atk":12,"rate":1.4,"pierce":3,"desc":"ページがつらぬく。","hue":220},{"id":"w13","name":"すいせいのつるぎ","rarity":"SSR","atk":22,"rate":1.1,"pierce":3,"desc":"おちてくるほし。","hue":210},{"id":"w14","name":"おうごんベル","rarity":"SSR","atk":14,"rate":1.7,"pierce":2,"desc":"なるたびにゴールド。","hue":46},{"id":"w15","name":"くらげのハープ","rarity":"SSR","atk":16,"rate":1.5,"pierce":2,"desc":"おとがまもる。","hue":175},{"id":"w16","name":"たいようのフライパン","rarity":"SSR","atk":24,"rate":0.7,"pierce":2,"desc":"やけあとがにじ。","hue":28},{"id":"w17","name":"オーロラ弓","rarity":"UR","atk":26,"rate":1.4,"pierce":4,"desc":"よぞらをひく。","hue":190},{"id":"w18","name":"ほしのきの枝","rarity":"UR","atk":28,"rate":1.2,"pierce":3,"desc":"きそのものが武器。","hue":95},{"id":"w19","name":"ねむりのすず","rarity":"UR","atk":18,"rate":1.8,"pierce":2,"desc":"てきがまばたきする。","hue":250},{"id":"w20","name":"ぎんがのほうき","rarity":"UR","atk":25,"rate":1.3,"pierce":3,"desc":"そらをとぶそうじ。","hue":265},{"id":"w21","name":"しんじつのペン","rarity":"UR","atk":23,"rate":1.5,"pierce":4,"desc":"かいたものが当たる。","hue":0},{"id":"w22","name":"さいごのカギ","rarity":"LR","atk":32,"rate":1.4,"pierce":5,"desc":"すべてのとびらをあける。","hue":40},{"id":"w23","name":"にじのこんぺいとう砲","rarity":"LR","atk":30,"rate":1.6,"pierce":4,"desc":"あまいほうき星。","hue":320},{"id":"w24","name":"スーパーノヴァコア","rarity":"LR","atk":36,"rate":1.1,"pierce":6,"desc":"ほしの中心。","hue":52}],"DUNGEONS":[{"id":"meadow","name":"ほしの草原","blurb":"はじまりの丘。キャンディがあまい。","unlock":{"t":"level","n":1},"foes":[1,2,6],"boss":10,"tint":"#2a6b45","duration":90,"goldMul":1,"xpMul":1,"seedChance":0.08},{"id":"cave","name":"キャンディどうくつ","blurb":"あまいしずくがおちる。","unlock":{"t":"dungeon","id":"meadow"},"foes":[3,6,7],"boss":11,"tint":"#5a2a4a","duration":100,"goldMul":1.2,"xpMul":1.1,"seedChance":0.1},{"id":"shore","name":"ソーダかいがん","blurb":"しゅわしゅわのなみ。","unlock":{"t":"dungeon","id":"cave"},"foes":[4,8,12],"boss":13,"tint":"#1b4c6b","duration":105,"goldMul":1.3,"xpMul":1.2,"seedChance":0.11},{"id":"peak","name":"らいめいのおか","blurb":"かみなりがおやつをやく。","unlock":{"t":"dungeon","id":"shore"},"foes":[2,5,9],"boss":14,"tint":"#3a3a6b","duration":110,"goldMul":1.5,"xpMul":1.3,"seedChance":0.12},{"id":"forest","name":"クリスタルのもり","blurb":"ガラスの葉がなる。","unlock":{"t":"dungeon","id":"peak"},"foes":[11,12,15],"boss":16,"tint":"#245a5a","duration":115,"goldMul":1.6,"xpMul":1.4,"seedChance":0.13},{"id":"oven","name":"オーブンキッチン","blurb":"ほかほかの迷宮。","unlock":{"t":"dungeon","id":"forest"},"foes":[3,7,10],"boss":11,"tint":"#6b3a1b","duration":120,"goldMul":1.8,"xpMul":1.5,"seedChance":0.14},{"id":"library","name":"ゆめとしょかん","blurb":"ページがゆきのように。","unlock":{"t":"dungeon","id":"oven"},"foes":[4,8,15],"boss":16,"tint":"#3a2a5a","duration":125,"goldMul":2,"xpMul":1.6,"seedChance":0.16},{"id":"spire","name":"さいごのとう","blurb":"ほしのきのねっこがのびる。","unlock":{"t":"and","c":[{"t":"dungeon","id":"library"},{"t":"flag","k":"story_tower"}]},"foes":[9,14,15],"boss":16,"tint":"#1a1a40","duration":140,"goldMul":2.4,"xpMul":2,"seedChance":0.22}],"SKILLS":[{"id":"orbit","name":"オービットスター","desc":"ほしがまわりをまもる","max":5},{"id":"nova","name":"キャンディノヴァ","desc":"ときどきおおきなひかり","max":5},{"id":"magnet","name":"ほしじしゃく","desc":"おとしまものが集まる","max":5},{"id":"shield","name":"わたがもの盾","desc":"いちどだけまもってくれる","max":3},{"id":"speed","name":"すいせい脚","desc":"うごきがはやくなる","max":5},{"id":"multi","name":"マルチショット","desc":"たまがふえる","max":5},{"id":"pierce","name":"つらぬき","desc":"たまが通り抜けする","max":4},{"id":"homing","name":"ねらい星","desc":"たまが追いかける","max":3},{"id":"freeze","name":"ラムネこおり","desc":"てきがゆっくりになる","max":4},{"id":"crit","name":"きらめき","desc":"ときどきおおきなダメージ","max":5},{"id":"hp","name":"マシュマロハート","desc":"たいりょくがふえる","max":5},{"id":"rate","name":"しゅわ連射","desc":"うつのがはやい","max":5},{"id":"big","name":"おおきなたま","desc":"たまが大きい","max":4},{"id":"combo","name":"コンボキープ","desc":"コンボがきれにくい","max":3},{"id":"gold","name":"こばんシャワー","desc":"ゴールドが増える","max":4}],"FISH":["ほしじゃこ","キャンディフィッシュ","ソーダアジ","ラムネタイ","ゼリーイカ","チョコマグロ","ミントサケ","にじます","おうごんコイ","すいせいザメ","ねむりナマズ","つきのクラゲ","ぎんがクジラ","にじのリュウグウ","ほしのきのサカナ","でんせつのほしうお","しんぴのグラスフィッシュ","おおきなマシュマロマンボウ","そらとぶエンゼル","さいごのうお"],"ENDINGS":[{"id":"e01","name":"はじまりのほし","rarity":"N","chapter":"おはなし","desc":"目をさまして、ほしのきをみた。","hint":"おはなしを1かいすすめる","cond":{"t":"flag","k":"story_start"}},{"id":"e02","name":"やさしいひかり","rarity":"R","chapter":"こころ","desc":"だれかをたすけつづけると、きがわらう。","hint":"やさしさを20ためる","cond":{"t":"stat","k":"kindness","n":20}},{"id":"e03","name":"ゆうきのほのお","rarity":"R","chapter":"こころ","desc":"こわいほうへ歩いた。火はあたたかい。","hint":"ゆうきを20ためる","cond":{"t":"stat","k":"courage","n":20}},{"id":"e04","name":"なぞときマスター","rarity":"R","chapter":"こころ","desc":"しつもんをかさねたら、せかいがひろがった。","hint":"こうきしんを20ためる","cond":{"t":"stat","k":"curiosity","n":20}},{"id":"e05","name":"おおものがい","rarity":"R","chapter":"こころ","desc":"ほしをたくさん集めた。にぎやかなポケット。","hint":"よくばりを20ためる","cond":{"t":"stat","k":"greed","n":20}},{"id":"e06","name":"ハーモニー","rarity":"SR","chapter":"こころ","desc":"5つのこころが同じ高さでうたった。","hint":"すべてのこころを12以上","cond":{"t":"and","c":[{"t":"stat","k":"kindness","n":12},{"t":"stat","k":"courage","n":12},{"t":"stat","k":"curiosity","n":12},{"t":"stat","k":"greed","n":12},{"t":"stat","k":"harmony","n":12}]}},{"id":"e07","name":"ほしのきのねがい","rarity":"SSR","chapter":"おはなし","desc":"たねをかえして、きがまたひかった。","hint":"おはなしをさいごまで","cond":{"t":"flag","k":"tree_restored"}},{"id":"e08","name":"さよならスターポート","rarity":"SR","chapter":"おはなし","desc":"旅をつづける道をえらんだ。","hint":"おはなしで旅だちをえらぶ","cond":{"t":"flag","k":"left_town"}},{"id":"e09","name":"ともだちいっぱい","rarity":"R","chapter":"なかま","desc":"ずかんがにぎやかになった。","hint":"なかまを10体集める","cond":{"t":"units","n":10}},{"id":"e10","name":"ひとりぼうけん","rarity":"SR","chapter":"なかま","desc":"だれも呼ばず、ひとりでとうに立った。","hint":"アメニャン以外を装備せずとうをクリア","cond":{"t":"and","c":[{"t":"dungeon","id":"spire"},{"t":"flag","k":"solo_spire"}]}},{"id":"e11","name":"おうじのてがみ","rarity":"SR","chapter":"おはなし","desc":"ほしのおうじと文通した。","hint":"おはなしでおうじをたすける","cond":{"t":"flag","k":"prince"}},{"id":"e12","name":"まほうの弟子","rarity":"SR","chapter":"おはなし","desc":"つえをおぼえた日。","hint":"おはなしでまほうをならう","cond":{"t":"flag","k":"mage"}},{"id":"e13","name":"おやつ職人","rarity":"SR","chapter":"おはなし","desc":"キッチンの主になった。","hint":"おはなしで料理をえらぶ","cond":{"t":"flag","k":"cook"}},{"id":"e14","name":"つりばしの番人","rarity":"SR","chapter":"おはなし","desc":"うみの声をきく仕事。","hint":"おはなしで釣りをえらぶ","cond":{"t":"flag","k":"angler"}},{"id":"e15","name":"としょかんの夜","rarity":"SR","chapter":"おはなし","desc":"本のあいだでねむる。","hint":"おはなしで本をえらぶ","cond":{"t":"flag","k":"scholar"}},{"id":"e16","name":"きのせいのうた","rarity":"SSR","chapter":"おはなし","desc":"きそのものが歌った。","hint":"おはなしできのせいと話す","cond":{"t":"flag","k":"tree_spirit"}},{"id":"e17","name":"ねむりのほし","rarity":"SSR","chapter":"おはなし","desc":"くらいほしは、ただねむっていた。","hint":"おはなしでねむりのほしを選ぶ","cond":{"t":"flag","k":"sleep_star"}},{"id":"e18","name":"にじのはし","rarity":"UR","chapter":"おはなし","desc":"まちとそらがつながった。","hint":"おはなしでにじを架ける","cond":{"t":"flag","k":"rainbow_bridge"}},{"id":"e19","name":"おやすみのうた","rarity":"R","chapter":"おはなし","desc":"みんなでうたって、日がしずんだ。","hint":"おはなしでうたをえらぶ","cond":{"t":"flag","k":"lullaby"}},{"id":"e20","name":"もうひとつのあさ","rarity":"UR","chapter":"てんし","desc":"うまれかわりのあと、あさの色が違った。","hint":"うまれかわり1回のあとおはなしをさいごまで","cond":{"t":"and","c":[{"t":"prestige","n":1},{"t":"flag","k":"tree_restored"}]}},{"id":"e21","name":"ずかんびらき","rarity":"N","chapter":"ずかん","desc":"1ページめを開いた。","hint":"なかまを1体集める","cond":{"t":"units","n":1}},{"id":"e22","name":"ずかん30","rarity":"SR","chapter":"ずかん","desc":"棚がおもくなった。","hint":"なかまを30体","cond":{"t":"units","n":30}},{"id":"e23","name":"ずかんコンプ","rarity":"UR","chapter":"ずかん","desc":"すべての顔がそろった。","hint":"なかまを48体ぜんぶ","cond":{"t":"units","n":48}},{"id":"e24","name":"でんせつそろい","rarity":"UR","chapter":"ずかん","desc":"きらめく棚。","hint":"URを4体","cond":{"t":"rarity","r":"UR","n":4}},{"id":"e25","name":"ぶきコレクター","rarity":"SR","chapter":"ずかん","desc":"ほこらの音。","hint":"ぶきを12本","cond":{"t":"weapons","n":12}},{"id":"e26","name":"ぶきかんぜん","rarity":"UR","chapter":"ずかん","desc":"24のひかり。","hint":"ぶきを24本","cond":{"t":"weapons","n":24}},{"id":"e27","name":"リミットの王","rarity":"SSR","chapter":"そだて","desc":"なまえの横に星が5つ。","hint":"限界突破の合計が20","cond":{"t":"lb","n":20}},{"id":"e28","name":"ガチャしんじん","rarity":"N","chapter":"ガチャ","desc":"カプセルがなった。","hint":"1回まわす","cond":{"t":"pulls","n":1}},{"id":"e29","name":"ガチャ100","rarity":"SR","chapter":"ガチャ","desc":"手がきらきらする。","hint":"100回まわす","cond":{"t":"pulls","n":100}},{"id":"e30","name":"ガチャ500","rarity":"UR","chapter":"ガチャ","desc":"きかいは友だち。","hint":"500回まわす","cond":{"t":"pulls","n":500}},{"id":"e31","name":"はじめてのクリア","rarity":"N","chapter":"ぼうけん","desc":"草原の風。","hint":"草原をクリア","cond":{"t":"dungeon","id":"meadow"}},{"id":"e32","name":"きずつかないほし","rarity":"SSR","chapter":"ぼうけん","desc":"いちども当たらなかった。","hint":"ノーダメージでクリア","cond":{"t":"perfect","n":1}},{"id":"e33","name":"コンボ99","rarity":"SR","chapter":"ぼうけん","desc":"数がおどった。","hint":"コンボ99","cond":{"t":"combo","n":99}},{"id":"e34","name":"ボスハンター","rarity":"SR","chapter":"ぼうけん","desc":"おおきなおやつを20こ。","hint":"ボスを20たい","cond":{"t":"bosses","n":20}},{"id":"e35","name":"ぜんダンジョン","rarity":"UR","chapter":"ぼうけん","desc":"地図が埋まった。","hint":"すべてのダンジョンをクリア","cond":{"t":"allDungeons"}},{"id":"e36","name":"とうのひかり","rarity":"SSR","chapter":"ぼうけん","desc":"さいごの段。","hint":"さいごのとうをクリア","cond":{"t":"dungeon","id":"spire"}},{"id":"e37","name":"ながいきスター","rarity":"R","chapter":"ぼうけん","desc":"90びょうをこえた。","hint":"サバイブ90秒","cond":{"t":"flag","k":"survive90"}},{"id":"e38","name":"にふんの夜","rarity":"SR","chapter":"ぼうけん","desc":"120びょうの呼吸。","hint":"サバイブ120秒","cond":{"t":"flag","k":"survive120"}},{"id":"e39","name":"キャンディまみれ","rarity":"R","chapter":"ぼうけん","desc":"500たいのきらめき。","hint":"500たいたおす","cond":{"t":"kills","n":500}},{"id":"e40","name":"せんしのほし","rarity":"SSR","chapter":"ぼうけん","desc":"3000のあめだま。","hint":"3000たいたおす","cond":{"t":"kills","n":3000}},{"id":"e41","name":"スピードスター","rarity":"R","chapter":"ぼうけん","desc":"はやあしで10回。","hint":"ぼうけんを10回","cond":{"t":"runs","n":10}},{"id":"e42","name":"リターンズ","rarity":"SR","chapter":"ぼうけん","desc":"50回の往復。","hint":"ぼうけんを50回","cond":{"t":"runs","n":50}},{"id":"e43","name":"ひゃくたび","rarity":"UR","chapter":"ぼうけん","desc":"100回のくつ。","hint":"ぼうけんを100回","cond":{"t":"runs","n":100}},{"id":"e44","name":"グラスハート","rarity":"SR","chapter":"ぼうけん","desc":"ノーダメージを3回。","hint":"パーフェクト3回","cond":{"t":"perfect","n":3}},{"id":"e45","name":"コンボ333","rarity":"UR","chapter":"ぼうけん","desc":"目がまわる数字。","hint":"コンボ333","cond":{"t":"combo","n":333}},{"id":"e46","name":"つりマスター","rarity":"SR","chapter":"ミニ","desc":"20しゅるいのうろこ。","hint":"さかなずかん20","cond":{"t":"stat","k":"fishDex","n":20}},{"id":"e47","name":"おおきなサカナ","rarity":"R","chapter":"ミニ","desc":"うでがしびれた。","hint":"つりを30回","cond":{"t":"fish","n":30}},{"id":"e48","name":"リズムパーフェクト","rarity":"SR","chapter":"ミニ","desc":"すべての星が拍に乗った。","hint":"リズムコンボ32","cond":{"t":"stat","k":"rhythmCombo","n":32}},{"id":"e49","name":"マージのつかい","rarity":"R","chapter":"ミニ","desc":"3つが1つに。","hint":"マージ50回","cond":{"t":"stat","k":"merges","n":50}},{"id":"e50","name":"ほしたたき名人","rarity":"R","chapter":"ミニ","desc":"1000のタッチ。","hint":"タップ1000","cond":{"t":"stat","k":"taps","n":1000}},{"id":"e51","name":"ミニゲームはくし","rarity":"SSR","chapter":"ミニ","desc":"4つのあそびを極める。","hint":"4種をプレイ","cond":{"t":"and","c":[{"t":"flag","k":"mini_fish"},{"t":"flag","k":"mini_tap"},{"t":"flag","k":"mini_merge"},{"t":"flag","k":"mini_rhythm"}]}},{"id":"e52","name":"つりずかん王","rarity":"UR","chapter":"ミニ","desc":"うみの名前をすべて知っている。","hint":"さかなずかん20とつり80","cond":{"t":"and","c":[{"t":"stat","k":"fishDex","n":20},{"t":"fish","n":80}]}},{"id":"e53","name":"マージMAX","rarity":"SR","chapter":"ミニ","desc":"盤面が金色。","hint":"マージ最大Lv8","cond":{"t":"stat","k":"mergeMax","n":8}},{"id":"e54","name":"リズムの夜","rarity":"R","chapter":"ミニ","desc":"拍がからだに残る。","hint":"リズムを10回","cond":{"t":"stat","k":"rhythm","n":10}},{"id":"e55","name":"たたき600","rarity":"SR","chapter":"ミニ","desc":"指が星。","hint":"1回で600点","cond":{"t":"stat","k":"tapHigh","n":600}},{"id":"e56","name":"ほしのことば","rarity":"SR","chapter":"ひみつ","desc":"STAR と口にした。","hint":"コード STAR","cond":{"t":"code","k":"STAR"}},{"id":"e57","name":"しんやのひろば","rarity":"SR","chapter":"ひみつ","desc":"0時すぎの石畳。","hint":"夜に遊ぶ","cond":{"t":"stat","k":"nightPlays","n":1}},{"id":"e58","name":"ひみつのき","rarity":"SSR","chapter":"ひみつ","desc":"きを20回なでた。","hint":"ほしのきを20回タップ","cond":{"t":"tapTree","n":20}},{"id":"e59","name":"うらがちゃ","rarity":"UR","chapter":"ひみつ","desc":"きかいのうらがわ。","hint":"コード DOPASTAR","cond":{"t":"code","k":"DOPASTAR"}},{"id":"e60","name":"ねこのおうじ","rarity":"R","chapter":"ひみつ","desc":"アメニャンが王冠をかぶった。","hint":"コード NEKO","cond":{"t":"code","k":"NEKO"}},{"id":"e61","name":"みずうみのねがい","rarity":"SR","chapter":"ひみつ","desc":"名前を ほし にした。","hint":"なまえをほしにする","cond":{"t":"name","v":"ほし"}},{"id":"e62","name":"にじゅうホシカ","rarity":"SR","chapter":"ひみつ","desc":"自分のなまえを呼んだ。","hint":"なまえをホシカにする","cond":{"t":"name","v":"ホシカ"}},{"id":"e63","name":"かがみのへや","rarity":"SSR","chapter":"ひみつ","desc":"RAINBOW が映った。","hint":"コード RAINBOW","cond":{"t":"code","k":"RAINBOW"}},{"id":"e64","name":"むかしばなし","rarity":"R","chapter":"ひみつ","desc":"TREE とつぶやいた。","hint":"コード TREE","cond":{"t":"code","k":"TREE"}},{"id":"e65","name":"おとしもの","rarity":"N","chapter":"ひみつ","desc":"777 を入れた。","hint":"コード 777","cond":{"t":"code","k":"777"}},{"id":"e66","name":"ほしのメール","rarity":"SR","chapter":"ひみつ","desc":"HOSHIKA から返信。","hint":"コード HOSHIKA","cond":{"t":"code","k":"HOSHIKA"}},{"id":"e67","name":"ねむいコード","rarity":"R","chapter":"ひみつ","desc":"SLEEP。まぶたがおもい。","hint":"コード SLEEP","cond":{"t":"code","k":"SLEEP"}},{"id":"e68","name":"かくれんぼ","rarity":"SR","chapter":"ひみつ","desc":"TRUE をみつけた。","hint":"コード TRUE","cond":{"t":"code","k":"TRUE"}},{"id":"e69","name":"にじいろチケット","rarity":"SSR","chapter":"ひみつ","desc":"コードで切符がふった。","hint":"コード RAINBOW とチケット50","cond":{"t":"and","c":[{"t":"code","k":"RAINBOW"},{"t":"tickets","n":50}]}},{"id":"e70","name":"さいごのカギ","rarity":"LR","chapter":"ひみつ","desc":"とびらが全部開いた。","hint":"コード TRUE ととうクリア","cond":{"t":"and","c":[{"t":"code","k":"TRUE"},{"t":"dungeon","id":"spire"}]}},{"id":"e71","name":"うまれかわり","rarity":"SR","chapter":"てんし","desc":"一度、星になった。","hint":"うまれかわり1回","cond":{"t":"prestige","n":1}},{"id":"e72","name":"みつのあさ","rarity":"SSR","chapter":"てんし","desc":"三度目の朝。","hint":"うまれかわり3回","cond":{"t":"prestige","n":3}},{"id":"e73","name":"ななのひかり","rarity":"UR","chapter":"てんし","desc":"七つの祝福。","hint":"うまれかわり7回","cond":{"t":"prestige","n":7}},{"id":"e74","name":"てんしのほし","rarity":"UR","chapter":"てんし","desc":"祝福が200%をこえた。","hint":"祝福200以上","cond":{"t":"and","c":[{"t":"prestige","n":2},{"t":"level","n":15}]}},{"id":"e75","name":"むげんループ","rarity":"LR","chapter":"てんし","desc":"終わりのないあさ。","hint":"うまれかわり10回","cond":{"t":"prestige","n":10}},{"id":"e76","name":"けちんぼ","rarity":"R","chapter":"おかね","desc":"50,000をにぎったまま。","hint":"所持金50000","cond":{"t":"gold","n":50000}},{"id":"e77","name":"ぱあ","rarity":"R","chapter":"おかね","desc":"全部つかったあとの風。","hint":"消費ゴールド30000","cond":{"t":"stat","k":"goldSpent","n":30000}},{"id":"e78","name":"まいにち7","rarity":"R","chapter":"まいにち","desc":"一週間の朝。","hint":"連続7日","cond":{"t":"streak","n":7}},{"id":"e79","name":"まいにち30","rarity":"UR","chapter":"まいにち","desc":"一か月のきらめき。","hint":"連続30日","cond":{"t":"streak","n":30}},{"id":"e80","name":"ひとやすみ","rarity":"N","chapter":"じかん","desc":"10分のぼうけん。","hint":"プレイ10分","cond":{"t":"playMin","n":10}},{"id":"e81","name":"よるの学校","rarity":"SR","chapter":"じかん","desc":"60分の授業。","hint":"プレイ60分","cond":{"t":"playMin","n":60}},{"id":"e82","name":"おかえり","rarity":"SR","chapter":"じかん","desc":"8時間のおきみやげ。","hint":"放置8時間","cond":{"t":"idleHours","n":8}},{"id":"e83","name":"カレンダー28","rarity":"SSR","chapter":"まいにち","desc":"ひと月のプレゼント。","hint":"カレンダー28日","cond":{"t":"calendar","n":28}},{"id":"e84","name":"実績50","rarity":"SR","chapter":"うでわ","desc":"棚の半分。","hint":"実績50","cond":{"t":"achieve","n":50}},{"id":"e85","name":"実績コンプ","rarity":"LR","chapter":"うでわ","desc":"すべてのうでわ。","hint":"実績をすべて","cond":{"t":"achieve","n":80}},{"id":"e86","name":"はやおき","rarity":"R","chapter":"じかん","desc":"朝の広場。","hint":"朝に遊ぶ","cond":{"t":"stat","k":"morningPlays","n":1}},{"id":"e87","name":"なかよし","rarity":"SR","chapter":"なかま","desc":"同じともだちと50回。","hint":"同じ装備で50回","cond":{"t":"equipRuns","n":50}},{"id":"e88","name":"コレクターソウル","rarity":"SSR","chapter":"ずかん","desc":"ユニット40と武器16。","hint":"なかま40とぶき16","cond":{"t":"and","c":[{"t":"units","n":40},{"t":"weapons","n":16}]}},{"id":"e89","name":"エンドハンター","rarity":"UR","chapter":"ずかん","desc":"50の終わり。","hint":"エンド50","cond":{"t":"endings","n":50}},{"id":"e90","name":"ゴールドツリー","rarity":"SR","chapter":"まち","desc":"木のねっこが金色。","hint":"まちのきLv5","cond":{"t":"town","k":"tree","n":5}},{"id":"e91","name":"キャンディキング","rarity":"SSR","chapter":"おかね","desc":"所持金20万。","hint":"所持金200000","cond":{"t":"gold","n":200000}},{"id":"e92","name":"そだてや","rarity":"SR","chapter":"そだて","desc":"10体を強くした。","hint":"限界突破10","cond":{"t":"lb","n":10}},{"id":"e93","name":"ウエポンマスター","rarity":"SSR","chapter":"そだて","desc":"伝説のぶきを持つ。","hint":"LR武器を持つ","cond":{"t":"or","c":[{"t":"flag","k":"own_w22"},{"t":"flag","k":"own_w23"},{"t":"flag","k":"own_w24"}]}},{"id":"e94","name":"タウンビルダー","rarity":"SR","chapter":"まち","desc":"すべての建物がLv3。","hint":"4施設をLv3","cond":{"t":"and","c":[{"t":"town","k":"idle","n":3},{"t":"town","k":"luck","n":3},{"t":"town","k":"hp","n":3},{"t":"town","k":"tree","n":3}]}},{"id":"e95","name":"ミシックの友","rarity":"LR","chapter":"ずかん","desc":"LRなかまと握手。","hint":"LRなかま1体","cond":{"t":"rarity","r":"LR","n":1}},{"id":"e96","name":"ガチャのほし","rarity":"UR","chapter":"ガチャ","desc":"URを3回引く。","hint":"UR以上を3回","cond":{"t":"stat","k":"urPulls","n":3}},{"id":"e97","name":"たね100","rarity":"SSR","chapter":"おはなし","desc":"ほしのたねがかごいっぱい。","hint":"たねを100こ手に入れたあと","cond":{"t":"flag","k":"seeds100"}},{"id":"e98","name":"ひかりのエンディング","rarity":"LR","chapter":"てんし","desc":"き、ずかん、とう、うまれかわり。","hint":"きを復元しずかん40とうクリアうまれかわり1","cond":{"t":"and","c":[{"t":"flag","k":"tree_restored"},{"t":"units","n":40},{"t":"dungeon","id":"spire"},{"t":"prestige","n":1}]}},{"id":"e99","name":"エンドぜんぶ（ほぼ）","rarity":"LR","chapter":"ずかん","desc":"96のとびら。","hint":"エンド96","cond":{"t":"endings","n":96}},{"id":"e100","name":"ドパスター伝説","rarity":"LR","chapter":"てんし","desc":"すべての終わりが、はじまりになる。","hint":"エンド99と実績70とずかんコンプ","cond":{"t":"and","c":[{"t":"endings","n":99},{"t":"achieve","n":70},{"t":"units","n":48}]}}],"ACHIEVEMENTS":[{"id":"a01","name":"第一歩","desc":"ゲームをはじめる","gold":50,"tickets":1,"dust":0,"cond":{"t":"level","n":1}},{"id":"a02","name":"レベル5","desc":"レベル5","gold":100,"tickets":1,"dust":5,"cond":{"t":"level","n":5}},{"id":"a03","name":"レベル10","desc":"レベル10","gold":250,"tickets":2,"dust":10,"cond":{"t":"level","n":10}},{"id":"a04","name":"レベル20","desc":"レベル20","gold":800,"tickets":5,"dust":20,"cond":{"t":"level","n":20}},{"id":"a05","name":"レベル40","desc":"レベル40","gold":2500,"tickets":10,"dust":40,"cond":{"t":"level","n":40}},{"id":"a06","name":"ゴールド1000","desc":"1000枚","gold":0,"tickets":1,"dust":5,"cond":{"t":"stat","k":"goldEarned","n":1000}},{"id":"a07","name":"ゴールド1万","desc":"10000枚","gold":0,"tickets":3,"dust":15,"cond":{"t":"stat","k":"goldEarned","n":10000}},{"id":"a08","name":"ゴールド10万","desc":"100000枚","gold":0,"tickets":8,"dust":40,"cond":{"t":"stat","k":"goldEarned","n":100000}},{"id":"a09","name":"討伐10","desc":"10たい","gold":40,"tickets":0,"dust":2,"cond":{"t":"kills","n":10}},{"id":"a10","name":"討伐100","desc":"100たい","gold":120,"tickets":1,"dust":6,"cond":{"t":"kills","n":100}},{"id":"a11","name":"討伐1000","desc":"1000たい","gold":600,"tickets":4,"dust":20,"cond":{"t":"kills","n":1000}},{"id":"a12","name":"討伐5000","desc":"5000たい","gold":2000,"tickets":8,"dust":40,"cond":{"t":"kills","n":5000}},{"id":"a13","name":"初ガチャ","desc":"1回","gold":30,"tickets":0,"dust":2,"cond":{"t":"pulls","n":1}},{"id":"a14","name":"10連","desc":"10回","gold":80,"tickets":0,"dust":4,"cond":{"t":"pulls","n":10}},{"id":"a15","name":"50連","desc":"50回","gold":200,"tickets":2,"dust":10,"cond":{"t":"pulls","n":50}},{"id":"a16","name":"200連","desc":"200回","gold":700,"tickets":5,"dust":25,"cond":{"t":"pulls","n":200}},{"id":"a17","name":"SRだ!","desc":"SR以上","gold":150,"tickets":1,"dust":8,"cond":{"t":"stat","k":"srPlusPulls","n":1}},{"id":"a18","name":"URだ!","desc":"UR以上","gold":500,"tickets":3,"dust":20,"cond":{"t":"stat","k":"urPulls","n":1}},{"id":"a19","name":"草原クリア","desc":"ほしの草原","gold":80,"tickets":1,"dust":4,"cond":{"t":"dungeon","id":"meadow"}},{"id":"a20","name":"どうくつクリア","desc":"キャンディどうくつ","gold":120,"tickets":1,"dust":6,"cond":{"t":"dungeon","id":"cave"}},{"id":"a21","name":"かいがんクリア","desc":"ソーダかいがん","gold":160,"tickets":2,"dust":8,"cond":{"t":"dungeon","id":"shore"}},{"id":"a22","name":"おかクリア","desc":"らいめいのおか","gold":200,"tickets":2,"dust":10,"cond":{"t":"dungeon","id":"peak"}},{"id":"a23","name":"もりクリア","desc":"クリスタルのもり","gold":260,"tickets":3,"dust":12,"cond":{"t":"dungeon","id":"forest"}},{"id":"a24","name":"キッチンクリア","desc":"オーブンキッチン","gold":320,"tickets":3,"dust":14,"cond":{"t":"dungeon","id":"oven"}},{"id":"a25","name":"としょかんクリア","desc":"ゆめとしょかん","gold":400,"tickets":4,"dust":16,"cond":{"t":"dungeon","id":"library"}},{"id":"a26","name":"とうクリア","desc":"さいごのとう","gold":800,"tickets":8,"dust":30,"cond":{"t":"dungeon","id":"spire"}},{"id":"a27","name":"なかま5","desc":"5体","gold":80,"tickets":1,"dust":4,"cond":{"t":"units","n":5}},{"id":"a28","name":"なかま15","desc":"15体","gold":200,"tickets":2,"dust":10,"cond":{"t":"units","n":15}},{"id":"a29","name":"なかま30","desc":"30体","gold":500,"tickets":4,"dust":20,"cond":{"t":"units","n":30}},{"id":"a30","name":"なかま48","desc":"ぜんぶ","gold":2000,"tickets":12,"dust":60,"cond":{"t":"units","n":48}},{"id":"a31","name":"ぶき5","desc":"5本","gold":80,"tickets":1,"dust":4,"cond":{"t":"weapons","n":5}},{"id":"a32","name":"ぶき12","desc":"12本","gold":240,"tickets":2,"dust":12,"cond":{"t":"weapons","n":12}},{"id":"a33","name":"ぶき24","desc":"24本","gold":900,"tickets":6,"dust":30,"cond":{"t":"weapons","n":24}},{"id":"a34","name":"エンド5","desc":"5","gold":100,"tickets":1,"dust":5,"cond":{"t":"endings","n":5}},{"id":"a35","name":"エンド15","desc":"15","gold":250,"tickets":2,"dust":10,"cond":{"t":"endings","n":15}},{"id":"a36","name":"エンド40","desc":"40","gold":800,"tickets":5,"dust":25,"cond":{"t":"endings","n":40}},{"id":"a37","name":"エンド80","desc":"80","gold":2500,"tickets":10,"dust":50,"cond":{"t":"endings","n":80}},{"id":"a38","name":"つり1","desc":"はじめての一匹","gold":40,"tickets":1,"dust":2,"cond":{"t":"fish","n":1}},{"id":"a39","name":"つり20","desc":"20匹","gold":150,"tickets":2,"dust":8,"cond":{"t":"fish","n":20}},{"id":"a40","name":"タップ遊び","desc":"タップ","gold":40,"tickets":1,"dust":2,"cond":{"t":"flag","k":"mini_tap"}},{"id":"a41","name":"マージ遊び","desc":"マージ","gold":40,"tickets":1,"dust":2,"cond":{"t":"flag","k":"mini_merge"}},{"id":"a42","name":"リズム遊び","desc":"リズム","gold":40,"tickets":1,"dust":2,"cond":{"t":"flag","k":"mini_rhythm"}},{"id":"a43","name":"コンボ50","desc":"50","gold":120,"tickets":1,"dust":6,"cond":{"t":"combo","n":50}},{"id":"a44","name":"コンボ150","desc":"150","gold":400,"tickets":3,"dust":15,"cond":{"t":"combo","n":150}},{"id":"a45","name":"パーフェクト","desc":"ノーダメージ","gold":300,"tickets":3,"dust":12,"cond":{"t":"perfect","n":1}},{"id":"a46","name":"ボス5","desc":"5","gold":150,"tickets":2,"dust":8,"cond":{"t":"bosses","n":5}},{"id":"a47","name":"ボス40","desc":"40","gold":700,"tickets":5,"dust":20,"cond":{"t":"bosses","n":40}},{"id":"a48","name":"ログイン3","desc":"3日","gold":80,"tickets":2,"dust":5,"cond":{"t":"login","n":3}},{"id":"a49","name":"ログイン10","desc":"10日","gold":300,"tickets":4,"dust":12,"cond":{"t":"login","n":10}},{"id":"a50","name":"連続3","desc":"3日","gold":100,"tickets":2,"dust":6,"cond":{"t":"streak","n":3}},{"id":"a51","name":"連続14","desc":"14日","gold":500,"tickets":5,"dust":18,"cond":{"t":"streak","n":14}},{"id":"a52","name":"やさしさ10","desc":"10","gold":80,"tickets":1,"dust":4,"cond":{"t":"stat","k":"kindness","n":10}},{"id":"a53","name":"ゆうき10","desc":"10","gold":80,"tickets":1,"dust":4,"cond":{"t":"stat","k":"courage","n":10}},{"id":"a54","name":"こうきしん10","desc":"10","gold":80,"tickets":1,"dust":4,"cond":{"t":"stat","k":"curiosity","n":10}},{"id":"a55","name":"おはなし途中","desc":"ノードを進める","gold":60,"tickets":1,"dust":3,"cond":{"t":"flag","k":"story_start"}},{"id":"a56","name":"きの復元","desc":"ほしのき","gold":1000,"tickets":8,"dust":30,"cond":{"t":"flag","k":"tree_restored"}},{"id":"a57","name":"うまれかわり","desc":"1回","gold":500,"tickets":5,"dust":25,"cond":{"t":"prestige","n":1}},{"id":"a58","name":"まちLv1","desc":"放置施設","gold":80,"tickets":1,"dust":4,"cond":{"t":"town","k":"idle","n":1}},{"id":"a59","name":"まちLv5","desc":"放置施設5","gold":400,"tickets":3,"dust":15,"cond":{"t":"town","k":"idle","n":5}},{"id":"a60","name":"まもり屋","desc":"HP施設3","gold":200,"tickets":2,"dust":8,"cond":{"t":"town","k":"hp","n":3}},{"id":"a61","name":"コード1","desc":"ひみつのことば","gold":100,"tickets":2,"dust":8,"cond":{"t":"secret","k":"anycode"}},{"id":"a62","name":"放置1時間","desc":"おきみやげ","gold":120,"tickets":1,"dust":6,"cond":{"t":"idleHours","n":1}},{"id":"a63","name":"チケット20","desc":"20枚所持","gold":0,"tickets":0,"dust":10,"cond":{"t":"tickets","n":20}},{"id":"a64","name":"たね10","desc":"10こ","gold":80,"tickets":1,"dust":5,"cond":{"t":"flag","k":"seeds10"}},{"id":"a65","name":"同じ友10","desc":"10回おそろい","gold":150,"tickets":2,"dust":8,"cond":{"t":"equipRuns","n":10}},{"id":"a66","name":"マージLv6","desc":"6","gold":180,"tickets":2,"dust":8,"cond":{"t":"stat","k":"mergeMax","n":6}},{"id":"a67","name":"さかな10種","desc":"10","gold":200,"tickets":2,"dust":10,"cond":{"t":"stat","k":"fishDex","n":10}},{"id":"a68","name":"リズム8","desc":"8回","gold":160,"tickets":2,"dust":8,"cond":{"t":"stat","k":"rhythm","n":8}},{"id":"a69","name":"タップ高得点","desc":"400","gold":200,"tickets":2,"dust":10,"cond":{"t":"stat","k":"tapHigh","n":400}},{"id":"a70","name":"夜更かし","desc":"よる","gold":80,"tickets":1,"dust":4,"cond":{"t":"stat","k":"nightPlays","n":1}},{"id":"a71","name":"早起き","desc":"あさ","gold":80,"tickets":1,"dust":4,"cond":{"t":"stat","k":"morningPlays","n":1}},{"id":"a72","name":"木なで","desc":"10回","gold":60,"tickets":1,"dust":3,"cond":{"t":"tapTree","n":10}},{"id":"a73","name":"限界突破5","desc":"5","gold":250,"tickets":3,"dust":12,"cond":{"t":"lb","n":5}},{"id":"a74","name":"SSRなかま","desc":"1体","gold":300,"tickets":3,"dust":12,"cond":{"t":"rarity","r":"SSR","n":1}},{"id":"a75","name":"URなかま","desc":"1体","gold":700,"tickets":5,"dust":24,"cond":{"t":"rarity","r":"UR","n":1}},{"id":"a76","name":"ぼうけん5","desc":"5回","gold":80,"tickets":1,"dust":4,"cond":{"t":"runs","n":5}},{"id":"a77","name":"ぼうけん25","desc":"25回","gold":300,"tickets":3,"dust":12,"cond":{"t":"runs","n":25}},{"id":"a78","name":"カレンダー7","desc":"7日","gold":150,"tickets":3,"dust":8,"cond":{"t":"calendar","n":7}},{"id":"a79","name":"レベル30","desc":"30","gold":1500,"tickets":8,"dust":30,"cond":{"t":"level","n":30}},{"id":"a80","name":"コンプのとびら","desc":"実績79","gold":3000,"tickets":15,"dust":80,"cond":{"t":"achieve","n":79}}],"STORY":[{"id":"intro","title":"目がさめた","speaker":"ホシカ","body":"きらめく草原。なまえはホシカ。あたまのほしが、ちょっとだけ熱い。遠くに、大きなきが見える。光がよわい。","bg":"title","next":"meet","flags":["story_start"]},{"id":"meet","title":"スターポート","speaker":"ホシジイ","body":"よくきた、小さな星。ほしのきがねむりかけている。たねを集めて、きを起こしておくれ。まずは、どうする？","bg":"hub","choices":[{"label":"すぐたすける","to":"help","effects":{"kindness":3,"courage":1},"flags":["helped_now"]},{"label":"まちをみる","to":"look","effects":{"curiosity":3},"flags":["looked_around"]},{"label":"しつもんする","to":"ask","effects":{"curiosity":2,"harmony":1},"flags":["asked"]}]},{"id":"help","title":"すぐに","speaker":"ホシジイ","body":"よい子だ。草原にキャンディのたねが落ちている。風に乗って、取っておいで。","bg":"hub","flags":["story_ch1"],"next":"meadow"},{"id":"look","title":"ひろば","speaker":"ホシカ","body":"ガチャのきかい、ずかんのたてもの、つりばし。にぎやかだ。きは待ってくれそう。","bg":"hub","flags":["story_ch1"],"next":"meadow"},{"id":"ask","title":"なぜ","speaker":"ホシジイ","body":"きはみんなのねがいをためる。ねがいが足りないと、夜がながくなる。だからたねがいる。","bg":"hub","flags":["story_ch1"],"next":"meadow"},{"id":"meadow","title":"ほしの草原","speaker":"ナレーション","body":"あまい風。小さな生き物が脚をくじいている。その横に、きらきらした箱。","bg":"title","choices":[{"label":"生き物をたすける","to":"save","effects":{"kindness":4,"harmony":1},"flags":["saved_critter"]},{"label":"箱をあける","to":"box","effects":{"greed":4},"gold":400,"flags":["took_box"]},{"label":"どうくつをのぞく","to":"peek","effects":{"curiosity":3,"courage":2},"flags":["peek_cave"]}]},{"id":"save","title":"お礼","speaker":"アメニャン","body":"にゃあ。これからいっしょ、だよ。草原の先にどうくつがある。あまいにおい。","bg":"hub","next":"cave"},{"id":"box","title":"こばん","speaker":"ホシカ","body":"ゴールドが入っていた。ポケットがおもい。どうくつから、呼ぶ声。","bg":"hub","next":"cave"},{"id":"peek","title":"入口","speaker":"ホシカ","body":"くらい。でも星があかりになる。足元がゼリーだ。","bg":"dark","next":"cave"},{"id":"cave","title":"どうくつの商人","speaker":"キャラタヌ","body":"ほいほい、星の子。わたしのあめを買うかい？それとも、あげるかい？","bg":"dark","choices":[{"label":"ただしく買う","to":"fair","effects":{"harmony":3,"kindness":1},"gold":-80,"flags":["fair_trade"]},{"label":"ねぎりする","to":"bargain","effects":{"greed":3,"curiosity":1},"gold":-20,"flags":["bargain"]},{"label":"あめをおくる","to":"gift","effects":{"kindness":4},"flags":["gifted"]}]},{"id":"fair","title":"せいだい","speaker":"キャラタヌ","body":"いい取引だ。かいがんへ行きな。ソーダのなみが、たねを運ぶ。","bg":"hub","flags":["story_ch2"],"next":"shore"},{"id":"bargain","title":"交渉","speaker":"キャラタヌ","body":"しょうがないにゃあ。安くしとく。うみはせこい波だよ。","bg":"hub","flags":["story_ch2"],"next":"shore"},{"id":"gift","title":"おくりもの","speaker":"キャラタヌ","body":"……もらっちまうよ。ほなら、ぼくの地図をやる。かいがんのほし。","bg":"hub","flags":["story_ch2"],"next":"shore"},{"id":"shore","title":"ソーダかいがん","speaker":"ホシのおうじ","body":"わたしは星の王子。なみが高くて、はしが消えた。手をかして？それとも釣りを教えて？","bg":"title","choices":[{"label":"王子を助ける","to":"prince","effects":{"kindness":3,"courage":2},"flags":["prince"]},{"label":"釣りをならう","to":"fishstory","effects":{"curiosity":2,"harmony":2},"flags":["angler"]},{"label":"波と競争する","to":"race","effects":{"courage":4},"flags":["raced_wave"]}]},{"id":"prince","title":"てがみ","speaker":"ホシのおうじ","body":"ありがとう。いつか虹の橋を架けよう。おかの上で待っているよ。","bg":"hub","next":"peak"},{"id":"fishstory","title":"つりばし","speaker":"ナレーション","body":"糸をたれる。うみが笑う。さかなは星のかけらだ。","bg":"hub","next":"peak"},{"id":"race","title":"なみ","speaker":"ホシカ","body":"しゅわっ、と追いこした。足がしびれる。おかが近い。","bg":"hub","next":"peak"},{"id":"peak","title":"らいめいのおか","speaker":"まほうつかい","body":"つえを見る目をしているね。弟子になる？それとも雷を見るだけ？","bg":"dark","choices":[{"label":"弟子になる","to":"mage","effects":{"curiosity":3,"courage":2},"flags":["mage"]},{"label":"雷を見る","to":"watch","effects":{"curiosity":4},"flags":["watched_thunder"]},{"label":"森へ急ぐ","to":"hurry","effects":{"courage":3},"flags":["hurried"]}]},{"id":"mage","title":"弟子","speaker":"まほうつかい","body":"よし。星はことば。ことばは光。森の図書館で続きを。","bg":"hub","next":"forest"},{"id":"watch","title":"稲光","speaker":"ホシカ","body":"空がシャッターを切った。写真みたいな夜。","bg":"dark","next":"forest"},{"id":"hurry","title":"あしもと","speaker":"ナレーション","body":"走ると、草が鈴になる。森の入口。","bg":"hub","next":"forest"},{"id":"forest","title":"クリスタルのもり","speaker":"きのせい","body":"小さな星。わたしは木の声。歌を聞く？キッチンでおやつを焼く？","bg":"title","choices":[{"label":"歌を聞く","to":"song","effects":{"harmony":4,"kindness":1},"flags":["tree_spirit","lullaby"]},{"label":"おやつを焼く","to":"cook","effects":{"kindness":2,"greed":2},"flags":["cook"]},{"label":"図書館を探す","to":"lib","effects":{"curiosity":4},"flags":["scholar"]}]},{"id":"song","title":"ねむりのうた","speaker":"きのせい","body":"おやすみ、星。あなたのポケットのたねが、目を覚ます音。","bg":"dark","next":"kitchen"},{"id":"cook","title":"レシピ","speaker":"オーブン","body":"ほかほかだ。星のパンを焼けば、きは笑うよ。","bg":"hub","next":"kitchen"},{"id":"lib","title":"しおり","speaker":"ナレーション","body":"森の奥に、本の塔。ページが雪。","bg":"dark","next":"kitchen"},{"id":"kitchen","title":"オーブンキッチン","speaker":"シェフグマ","body":"おなかがなるのは、勇気がなる音だ。塔の鍵は、ねむりの星か、虹か。","bg":"hub","choices":[{"label":"ねむりの星を探す","to":"sleep","effects":{"harmony":3,"curiosity":2},"flags":["sleep_star"]},{"label":"虹の橋を架ける","to":"rainbow","effects":{"kindness":3,"courage":2},"flags":["rainbow_bridge"]},{"label":"図書館で調べる","to":"lib2","effects":{"curiosity":4},"flags":["scholar"]}]},{"id":"sleep","title":"ねむりのほし","speaker":"ねむりのほし","body":"こわくないよ。まぶたを閉じる練習。塔の鍵を、あげる。","bg":"dark","flags":["story_tower"],"next":"tower"},{"id":"rainbow","title":"にじのはし","speaker":"ホシのおうじ","body":"約束どおりだ。橋の向こうが塔。いこう。","bg":"title","flags":["story_tower"],"next":"tower"},{"id":"lib2","title":"ゆめとしょかん","speaker":"としょかん","body":"最後のページに、鍵の絵。紙を折ると、本物になる。","bg":"dark","flags":["story_tower"],"next":"tower"},{"id":"tower","title":"さいごのとう","speaker":"ホシジイ","body":"よく来た。たねをきに還す？旅を続ける？まちの番人になる？","bg":"dark","choices":[{"label":"たねを還す","to":"restore","effects":{"kindness":5,"harmony":4},"flags":["tree_restored"]},{"label":"旅をつづける","to":"leave","effects":{"courage":5,"curiosity":3},"flags":["left_town"]},{"label":"番人になる","to":"guard","effects":{"harmony":4,"kindness":2},"flags":["town_guard"]}]},{"id":"restore","title":"ひかり","speaker":"ほしのき","body":"ありがとう。葉が、夜をやわらかくする。エンド図鑑に、新しいとびら。","bg":"title","flags":["story_done"],"ending":"e07"},{"id":"leave","title":"旅だち","speaker":"ホシカ","body":"ポケットに地図。うしろできが手を振る。また、かえる。","bg":"title","flags":["story_done"],"ending":"e08"},{"id":"guard","title":"ばんにん","speaker":"ホシジイ","body":"ならば、ひろばはきみのものだ。ガチャも釣りも、きの下で。","bg":"hub","flags":["story_done","town_guard"],"next":"credits"},{"id":"credits","title":"つづく","speaker":"ナレーション","body":"おわりは、ずかんのいちページ。まだ空いている枠が、光っている。","bg":"hub","flags":["story_credits"]}],"CODES":{"777":{"gold":777,"flag":"code_777"},"STAR":{"tickets":5,"flag":"code_STAR"},"HOSHIKA":{"gold":800,"tickets":3,"flag":"code_HOSHIKA"},"DOPASTAR":{"tickets":15,"dust":20,"flag":"code_DOPASTAR"},"RAINBOW":{"tickets":8,"flag":"code_RAINBOW"},"TREE":{"dust":15,"flag":"code_TREE"},"NEKO":{"unit":"u01","flag":"code_NEKO"},"TRUE":{"tickets":10,"dust":10,"flag":"code_TRUE"},"SLEEP":{"gold":200,"flag":"code_SLEEP"},"ほし":{"tickets":4,"flag":"code_hoshi"}},"TOWN":[{"id":"idle","name":"おかし工房","desc":"いないあいだもゴールド","base":120,"max":10},{"id":"luck","name":"うんの井戸","desc":"ガチャが少しよくなる","base":200,"max":8},{"id":"hp","name":"マシュマロ小屋","desc":"ぼうけんのたいりょく","base":150,"max":8},{"id":"tree","name":"ほしのきの根","desc":"たねとエンド運","base":260,"max":8}],"CAL":[{"gold":52,"tickets":1,"dust":1},{"gold":64,"tickets":1,"dust":1},{"gold":76,"tickets":2,"dust":1},{"gold":88,"tickets":1,"dust":1},{"gold":100,"tickets":1,"dust":4},{"gold":112,"tickets":2,"dust":1},{"gold":500,"tickets":5,"dust":10},{"gold":136,"tickets":1,"dust":1},{"gold":148,"tickets":2,"dust":1},{"gold":160,"tickets":1,"dust":4},{"gold":172,"tickets":1,"dust":1},{"gold":184,"tickets":2,"dust":1},{"gold":196,"tickets":1,"dust":1},{"gold":900,"tickets":8,"dust":16},{"gold":220,"tickets":2,"dust":4},{"gold":232,"tickets":1,"dust":1},{"gold":244,"tickets":1,"dust":1},{"gold":256,"tickets":2,"dust":1},{"gold":268,"tickets":1,"dust":1},{"gold":280,"tickets":1,"dust":4},{"gold":1400,"tickets":10,"dust":22},{"gold":304,"tickets":1,"dust":1},{"gold":316,"tickets":1,"dust":1},{"gold":328,"tickets":2,"dust":1},{"gold":340,"tickets":1,"dust":4},{"gold":352,"tickets":1,"dust":1},{"gold":364,"tickets":2,"dust":1},{"gold":2500,"tickets":20,"dust":40}],"DAILY":[{"id":"d_kill","name":"あめを30こ","desc":"ぼうけんで30たい","key":"kills","need":30,"gold":120,"tickets":1},{"id":"d_run","name":"いちラン","desc":"ぼうけんを1回","key":"runs","need":1,"gold":80,"tickets":1},{"id":"d_pull","name":"まわす","desc":"ガチャを1回","key":"pulls","need":1,"gold":60,"tickets":0},{"id":"d_fish","name":"三匹","desc":"つりを3回","key":"fish","need":3,"gold":90,"tickets":1},{"id":"d_tap","name":"タッチ","desc":"タップで80点","key":"taps","need":80,"gold":80,"tickets":1},{"id":"d_merge","name":"合体","desc":"マージを8回","key":"merges","need":8,"gold":90,"tickets":1},{"id":"d_story","name":"1ページ","desc":"おはなしを進める","key":"harmony","need":1,"gold":70,"tickets":1},{"id":"d_gold","name":"500枚","desc":"ゴールドを500稼ぐ","key":"goldEarned","need":500,"gold":50,"tickets":2}],"RATES":[{"r":"N","w":50},{"r":"R","w":28},{"r":"SR","w":13},{"r":"SSR","w":6},{"r":"UR","w":2.6},{"r":"LR","w":0.4}],"ORDER":["N","R","SR","SSR","UR","LR"],"LABEL":{"N":"ノーマル","R":"レア","SR":"スーパーレア","SSR":"ウルトラ","UR":"レジェンド","LR":"ミシック"}};
+const PREFIX = "dopagaki_game/grok/4.6Build/001/saves/";
+const MAIN = PREFIX + "main";
+const BACKUP = PREFIX + "backup";
+const SETTINGS = PREFIX + "settings";
+const ORDER = DATA.ORDER;
+const RCOL = { N: "#9aa3b5", R: "#7eb6ff", SR: "#3ecf8e", SSR: "#e8b86d", UR: "#ff8aa0", LR: "#fff6d8" };
+const STAT_KEYS = ["kills","runs","pulls","playTime","damageTaken","goldEarned","maxCombo","bosses","perfectRuns","fish","merges","taps","rhythm","kindness","courage","curiosity","greed","harmony","loginDays","streak","minigamesPlayed","treeTaps","sameEquipRuns","offlineHours","maxGoldHeld","goldSpent","srPlusPulls","urPulls","fishDex","mergeMax","rhythmCombo","tapHigh","nightPlays","morningPlays"];
+
+const app = document.getElementById("app");
+const toastEl = document.getElementById("toast");
+const modalEl = document.getElementById("modal");
+
+let save = defaultSave();
+let screen = "title";
+let existed = false;
+let dungeonId = "meadow";
+let mini = null;
+let townTab = "shop";
+let lastRun = null;
+let newEnds = [];
+let inArena = false;
+let colTab = "unit";
+let endChap = "all";
+let fuse = [];
+let pulls = null;
+let merge = null;
+let stopLoops = function () {};
+let toastTimer = 0;
+let booted = false;
+
+function emptyStats() {
+  const s = {};
+  for (const k of STAT_KEYS) s[k] = 0;
+  return s;
+}
+function defaultSave() {
+  const now = Date.now();
+  return {
+    version: 1,
+    playerName: "ホシカ",
+    gold: 200,
+    tickets: 8,
+    starDust: 0,
+    seeds: 0,
+    xp: 0,
+    level: 1,
+    prestige: 0,
+    blessing: 100,
+    pity: 0,
+    pityUr: 0,
+    ownedUnits: { u01: { copies: 1, lb: 0 } },
+    ownedWeapons: { w01: { copies: 1, lb: 0 } },
+    equippedUnit: "u01",
+    equippedWeapon: "w01",
+    endings: [],
+    achievements: [],
+    flags: {},
+    storyNode: "intro",
+    dungeonClears: {},
+    stats: emptyStats(),
+    lastLogin: "",
+    lastSeen: now,
+    createdAt: now,
+    dailyDate: "",
+    daily: {},
+    calendarClaimed: 0,
+    town: { idle: 0, luck: 0, hp: 0, tree: 0 },
+    codes: [],
+    secrets: [],
+    settings: { master: 0.8, sfx: 0.9, music: 0.45, shake: true },
+  };
+}
+function jstDate(ts) {
+  return new Date((ts || Date.now()) + 9 * 3600000).toISOString().slice(0, 10);
+}
+function jstHour(ts) {
+  return new Date((ts || Date.now()) + 9 * 3600000).getUTCHours();
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, function (c) {
+    if (c === "&") return "&" + "amp;";
+    if (c === "<") return "&" + "lt;";
+    if (c === ">") return "&" + "gt;";
+    if (c === '"') return "&" + "quot;";
+    return "&" + "#39;";
+  });
+}
+function unitById(id) { return DATA.UNITS.find(function (u) { return u.id === id; }); }
+function weaponById(id) { return DATA.WEAPONS.find(function (w) { return w.id === id; }); }
+function xpNeed(lv) { return Math.floor(40 * Math.pow(1.22, lv - 1)); }
+function bump(key, n) {
+  n = n == null ? 1 : n;
+  save.stats[key] = (save.stats[key] || 0) + n;
+}
+function addGold(n) {
+  const v = Math.floor(n);
+  if (v < 0 && save.gold + v < 0) return false;
+  save.gold += v;
+  if (v > 0) bump("goldEarned", v);
+  if (v < 0) bump("goldSpent", -v);
+  save.stats.maxGoldHeld = Math.max(save.stats.maxGoldHeld, save.gold);
+  return true;
+}
+function flag(k, n) { save.flags[k] = (save.flags[k] || 0) + (n || 1); }
+function addXp(n) {
+  save.xp += Math.floor(n);
+  while (save.xp >= xpNeed(save.level)) {
+    save.xp -= xpNeed(save.level);
+    save.level += 1;
+  }
+}
+function evalCond(cond) {
+  switch (cond.t) {
+    case "and": return cond.c.every(evalCond);
+    case "or": return cond.c.some(evalCond);
+    case "not": return !evalCond(cond.c);
+    case "flag": return (save.flags[cond.k] || 0) > 0;
+    case "stat": return (save.stats[cond.k] || 0) >= cond.n;
+    case "gold": return save.gold >= cond.n;
+    case "level": return save.level >= cond.n;
+    case "prestige": return save.prestige >= cond.n;
+    case "units": return Object.keys(save.ownedUnits).length >= cond.n;
+    case "unit": return !!save.ownedUnits[cond.id];
+    case "rarity": return DATA.UNITS.filter(function (u) { return u.rarity === cond.r && save.ownedUnits[u.id]; }).length >= cond.n;
+    case "endings": return save.endings.length >= cond.n;
+    case "ending": return save.endings.indexOf(cond.id) >= 0;
+    case "achieve": return save.achievements.length >= cond.n;
+    case "dungeon": return (save.dungeonClears[cond.id] || 0) >= (cond.n || 1);
+    case "allDungeons": return DATA.DUNGEONS.every(function (d) { return (save.dungeonClears[d.id] || 0) > 0; });
+    case "pulls": return save.stats.pulls >= cond.n;
+    case "kills": return save.stats.kills >= cond.n;
+    case "combo": return save.stats.maxCombo >= cond.n;
+    case "perfect": return save.stats.perfectRuns >= cond.n;
+    case "streak": return save.stats.streak >= cond.n;
+    case "login": return save.stats.loginDays >= cond.n;
+    case "playMin": return save.stats.playTime / 60 >= cond.n;
+    case "idleHours": return save.stats.offlineHours >= cond.n;
+    case "secret": return save.secrets.length > 0 || save.codes.length > 0;
+    case "code": return save.codes.indexOf(cond.k) >= 0;
+    case "name": return save.playerName === cond.v;
+    case "hour": { const h = jstHour(); return h >= cond.from && h < cond.to; }
+    case "town": return (save.town[cond.k] || 0) >= cond.n;
+    case "lb": return Object.values(save.ownedUnits).reduce(function (a, o) { return a + o.lb; }, 0) >= cond.n;
+    case "weapons": return Object.keys(save.ownedWeapons).length >= cond.n;
+    case "fish": return save.stats.fish >= cond.n;
+    case "minigames": return save.stats.minigamesPlayed >= cond.n;
+    case "runs": return save.stats.runs >= cond.n;
+    case "bosses": return save.stats.bosses >= cond.n;
+    case "tickets": return save.tickets >= cond.n;
+    case "story": return save.storyNode === cond.node || (save.flags["node_" + cond.node] || 0) > 0;
+    case "equipRuns": return save.stats.sameEquipRuns >= cond.n;
+    case "calendar": return save.calendarClaimed >= cond.n;
+    case "tapTree": return save.stats.treeTaps >= cond.n;
+    default: return false;
+  }
+}
+function unlockChecks() {
+  const endings = [];
+  const achieves = [];
+  for (const e of DATA.ENDINGS) {
+    if (save.endings.indexOf(e.id) >= 0) continue;
+    if (evalCond(e.cond)) { save.endings.push(e.id); endings.push(e.id); }
+  }
+  for (const a of DATA.ACHIEVEMENTS) {
+    if (save.achievements.indexOf(a.id) >= 0) continue;
+    if (evalCond(a.cond)) {
+      save.achievements.push(a.id);
+      save.gold += a.gold;
+      save.tickets += a.tickets;
+      save.starDust += a.dust;
+      if (a.gold) bump("goldEarned", a.gold);
+      achieves.push(a.id);
+    }
+  }
+  return { endings: endings, achieves: achieves };
+}
+function persist() {
+  try {
+    const prev = localStorage.getItem(MAIN);
+    if (prev) localStorage.setItem(BACKUP, prev);
+    localStorage.setItem(MAIN, JSON.stringify(save));
+    localStorage.setItem(SETTINGS, JSON.stringify(save.settings));
+  } catch (e) { /* private mode */ }
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(MAIN) || localStorage.getItem(BACKUP);
+    if (!raw) return defaultSave();
+    const p = JSON.parse(raw);
+    const b = defaultSave();
+    return Object.assign(b, p, {
+      ownedUnits: Object.assign(b.ownedUnits, p.ownedUnits || {}),
+      ownedWeapons: Object.assign(b.ownedWeapons, p.ownedWeapons || {}),
+      flags: Object.assign({}, p.flags || {}),
+      dungeonClears: Object.assign({}, p.dungeonClears || {}),
+      stats: Object.assign(b.stats, p.stats || {}),
+      town: Object.assign(b.town, p.town || {}),
+      settings: Object.assign(b.settings, p.settings || {}),
+      endings: p.endings || [],
+      achievements: p.achievements || [],
+      codes: p.codes || [],
+      secrets: p.secrets || [],
+      daily: p.daily || {},
+    });
+  } catch (e) {
+    return defaultSave();
+  }
+}
+function showToast(t) {
+  toastEl.textContent = t || "";
+  clearTimeout(toastTimer);
+  if (t) toastTimer = setTimeout(function () { toastEl.textContent = ""; }, 2400);
+}
+function sync(msg) {
+  const got = unlockChecks();
+  save.lastSeen = Date.now();
+  persist();
+  if (got.endings.length) newEnds = got.endings.slice();
+  if (msg) showToast(msg);
+  else if (got.endings.length) showToast("エンド解除 " + got.endings.length);
+  paintModal();
+}
+function commit(fn, msg) {
+  if (fn) fn();
+  sync(msg);
+  if (!inArena) render();
+}
+function paintModal() {
+  if (!newEnds.length) { modalEl.hidden = true; modalEl.innerHTML = ""; return; }
+  modalEl.hidden = false;
+  modalEl.innerHTML = '<div class="panel"><h2>エンド解除</h2><div class="list">' + newEnds.map(function (id) {
+    const e = DATA.ENDINGS.find(function (x) { return x.id === id; });
+    return '<div class="item"><div><b>' + esc(e ? e.name : id) + '</b><div class="sub">' + esc(e ? e.desc : "") + "</div></div></div>";
+  }).join("") + '</div><button class="btn wide mt" data-act="closemodal">とじる</button></div>';
+}
+function idlePerMin() {
+  return Math.floor((8 + (save.town.idle || 0) * 6 + save.level * 0.4) * (save.blessing / 100));
+}
+function collectIdle() {
+  const now = Date.now();
+  const dt = Math.max(0, now - (save.lastSeen || now));
+  const hours = dt / 3600000;
+  save.stats.offlineHours = Math.max(save.stats.offlineHours, hours);
+  const mins = Math.min(12 * 60, dt / 60000);
+  const gold = Math.floor(idlePerMin() * mins);
+  save.lastSeen = now;
+  if (gold > 0) addGold(gold);
+  return gold;
+}
+function applyLogin() {
+  const today = jstDate();
+  if (save.dailyDate === today) return;
+  const yest = jstDate(Date.now() - 86400000);
+  if (save.lastLogin === yest) save.stats.streak += 1;
+  else save.stats.streak = 1;
+  save.lastLogin = today;
+  save.dailyDate = today;
+  save.stats.loginDays += 1;
+  save.daily = {};
+}
+function rollDaily() {
+  const k = "daily_rolled_" + jstDate();
+  if (save.flags[k]) return;
+  flag(k);
+  for (const d of DATA.DAILY) {
+    save.daily[d.id + "_start"] = save.stats[d.key] || 0;
+    save.daily[d.id] = 0;
+  }
+}
+function power() {
+  const u = unitById(save.equippedUnit);
+  const w = weaponById(save.equippedWeapon);
+  const ou = save.ownedUnits[save.equippedUnit];
+  const ow = save.ownedWeapons[save.equippedWeapon];
+  const lb = ((ou && ou.lb) || 0) * 0.12;
+  const wlb = ((ow && ow.lb) || 0) * 0.1;
+  const bless = save.blessing / 100;
+  return {
+    atk: Math.floor((((u && u.atk) || 4) * (1 + lb) + ((w && w.atk) || 8) * (1 + wlb)) * bless),
+    hp: Math.floor((((u && u.hp) || 4) * 18 + 80 + (save.town.hp || 0) * 8) * bless),
+    spd: 1 + ((u && u.spd) || 2) * 0.04,
+    rate: (w && w.rate) || 1,
+    pierce: (w && w.pierce) || 1,
+    hue: (w && w.hue) || 42,
+  };
+}
+function rarityRank(r) { return ORDER.indexOf(r); }
+
+let ac;
+function beep(freq, dur, type, gain) {
+  try {
+    if (!save.settings.sfx || !save.settings.master) return;
+    ac = ac || new AudioContext();
+    if (ac.state === "suspended") ac.resume();
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = type || "sine";
+    o.frequency.value = freq;
+    const vol = (gain || 0.05) * save.settings.sfx * save.settings.master;
+    g.gain.value = vol;
+    o.connect(g); g.connect(ac.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+    o.stop(ac.currentTime + dur + 0.02);
+  } catch (e) { /* audio blocked */ }
+}
+let musicTimer = 0;
+function startMusic() {
+  if (musicTimer) return;
+  const notes = [262, 330, 392, 494, 392, 330];
+  let i = 0;
+  musicTimer = setInterval(function () {
+    if (document.hidden || save.settings.music < 0.05) return;
+    beep(notes[i % notes.length], 0.22, "triangle", 0.025 * save.settings.music);
+    i++;
+  }, 480);
+}
+
+function icon(id, hue, rarity) {
+  const c = document.createElement("canvas");
+  c.width = 96; c.height = 96;
+  const g = c.getContext("2d");
+  g.clearRect(0, 0, 96, 96);
+  g.fillStyle = "hsl(" + hue + " 62% 58%)";
+  g.beginPath();
+  g.arc(48, 54, 28, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "hsl(" + hue + " 70% 42%)";
+  g.beginPath(); g.arc(30, 28, 10, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(66, 28, 10, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#1a1420";
+  g.beginPath(); g.arc(38, 52, 4, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(58, 52, 4, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = RCOL[rarity] || "#fff";
+  g.lineWidth = 3;
+  g.strokeRect(6, 6, 84, 84);
+  return c.toDataURL();
+}
+
+function viewTitle() {
+  return '<div class="sky"><div class="hero" aria-hidden="true"><i class="ear l"></i><i class="ear r"></i><i class="face"></i><i class="eye l"></i><i class="eye r"></i></div><p class="kicker">END COLLECTION ADVENTURE</p><h1>ドパスタークエスト</h1><p class="lead">エンド図鑑を、ぜんぶあつめたい。ガチャ・ぼうけん・おはなし・ミニゲームの完全版。</p><div class="stack">' +
+    (existed ? '<button class="btn wide" data-act="boot" data-fresh="0">つづきから</button>' : "") +
+    '<button class="btn wide ' + (existed ? "ghost" : "") + '" data-act="boot" data-fresh="1">はじめから</button>' +
+    '<button class="btn ghost wide" data-act="download">このゲームをダウンロード</button></div><p class="sub" style="margin-top:1rem">WASD / タッチ　・　セーブは自動　・　1ファイル</p></div>';
+}
+function viewHub() {
+  const owned = Object.keys(save.ownedUnits).length;
+  const pct = Math.min(100, (save.xp / xpNeed(save.level)) * 100);
+  const tiles = [
+    ["arena", "ぼうけん", "サバイブ"],
+    ["gacha", "ガチャ", "カプセル"],
+    ["collection", "ずかん", "なかま"],
+    ["endings", "エンド図鑑", "100エンド"],
+    ["story", "おはなし", "えらぶたび"],
+    ["minigames", "ミニゲーム", "4あそび"],
+    ["town", "まち・強化", "ショップ"],
+  ];
+  return '<div class="wrap"><div class="head"><div><p class="kicker">STARPORT</p><h1>' + esc(save.playerName) + ' のまち</h1></div><button class="btn ghost" data-act="tree">き ' + save.stats.treeTaps + '</button></div>' +
+    '<div class="panel mt"><div class="stats"><div><span>ゴールド</span><strong class="num">' + save.gold.toLocaleString() + '</strong></div><div><span>チケット</span><strong class="num">' + save.tickets + '</strong></div><div><span>ほしくず</span><strong class="num">' + save.starDust + '</strong></div><div><span>Lv</span><strong class="num">' + save.level + '</strong></div></div><div class="bar"><i style="width:' + pct + '%"></i></div><p class="sub" style="margin-top:.35rem">XP ' + save.xp + "/" + xpNeed(save.level) + "　祝福 " + save.blessing + "%　放置 " + idlePerMin() + "G/分</p></div>" +
+    '<div class="grid2">' + tiles.map(function (t) { return '<button class="tile" data-act="go" data-to="' + t[0] + '"><b>' + t[1] + '</b><span>' + t[2] + "</span></button>"; }).join("") + "</div>" +
+    '<p class="sub mt">ずかん ' + owned + "/48　・　エンド " + save.endings.length + "/100　・　実績 " + save.achievements.length + "/80</p></div>";
+}
+function viewArenaPick() {
+  return '<div class="wrap"><button class="back" data-act="go" data-to="hub">もどる</button><h1>ぼうけん</h1><p class="muted">WASDで移動。こうげきはじどう。タッチは左スティック。</p><div class="list">' +
+    DATA.DUNGEONS.map(function (d) {
+      const open = evalCond(d.unlock);
+      const on = dungeonId === d.id ? " on" : "";
+      return '<button class="item' + on + (open ? "" : " lock") + '"' + (open ? ' data-act="pickd" data-id="' + d.id + '"' : " disabled") + "><div><b>" + esc(open ? d.name : "???") + '</b><div class="sub">' + esc(open ? d.blurb : "まだとおれない") + "　クリア " + (save.dungeonClears[d.id] || 0) + "</div></div></button>";
+    }).join("") + '</div><button class="btn wide mt" data-act="depart">しゅつどう</button></div>';
+}
+function viewGacha() {
+  const cards = (pulls || []).map(function (p) {
+    const def = p.kind === "unit" ? unitById(p.id) : weaponById(p.id);
+    return '<div class="gacha-card"><div class="tag" style="color:' + RCOL[p.rarity] + '">' + p.rarity + " " + DATA.LABEL[p.rarity] + '</div><b>' + esc(def ? def.name : p.id) + '</b><div class="sub">' + (p.kind === "unit" ? "なかま" : "ぶき") + (p.neu ? "　NEW" : "") + "</div></div>";
+  }).join("");
+  return '<div class="wrap"><div class="head"><button class="back" data-act="go" data-to="hub">もどる</button><span class="num muted">チケット ' + save.tickets + '</span></div><h1>スターガチャ</h1><p class="muted">ぴてぃ SSR ' + save.pity + "/18　UR " + save.pityUr + '/90</p><div class="hero" style="margin:1rem auto"><i class="ear l"></i><i class="ear r"></i><i class="face"></i><i class="eye l"></i><i class="eye r"></i></div><div class="gap"><button class="btn" data-act="pull" data-n="1"' + (save.tickets < 1 ? " disabled" : "") + '>1回</button><button class="btn mint" data-act="pull" data-n="10"' + (save.tickets < 10 ? " disabled" : "") + ">10回（SR以上確定）</button></div>" +
+    (save.flags.secret_gacha ? '<button class="btn ghost wide mt" data-act="secretpull"' + (save.tickets < 3 ? " disabled" : "") + ">うらがちゃ（3）</button>" : "") +
+    (cards ? '<div class="cards">' + cards + "</div>" : '<p class="sub mt">Nが多い日も、URは必ずどこかで光る。</p>') + "</div>";
+}
+function viewCollection() {
+  const list = colTab === "unit" ? DATA.UNITS : DATA.WEAPONS;
+  const body = list.map(function (d) {
+    const owned = colTab === "unit" ? save.ownedUnits[d.id] : save.ownedWeapons[d.id];
+    const eq = (colTab === "unit" ? save.equippedUnit : save.equippedWeapon) === d.id;
+    if (!owned) return '<div class="unit lock"><img alt="" src="' + icon(d.id, d.hue || (parseInt(d.id.slice(1), 10) * 18), d.rarity) + '"><b>???</b><small>' + d.rarity + "</small></div>";
+    return '<button class="unit' + (eq ? " on" : "") + '" data-act="equip" data-kind="' + colTab + '" data-id="' + d.id + '"><img alt="" src="' + icon(d.id, d.hue || (parseInt(d.id.slice(1), 10) * 18), d.rarity) + '"><b>' + esc(d.name) + '</b><small style="color:' + RCOL[d.rarity] + '">' + d.rarity + " +" + owned.lb + "</small></button>";
+  }).join("");
+  return '<div class="wrap"><button class="back" data-act="go" data-to="hub">もどる</button><h1>ずかん</h1><div class="chips"><button class="chip' + (colTab === "unit" ? " on" : "") + '" data-act="coltab" data-tab="unit">なかま</button><button class="chip' + (colTab === "weapon" ? " on" : "") + '" data-act="coltab" data-tab="weapon">ぶき</button></div><div class="cards">' + body + "</div></div>";
+}
+function viewEndings() {
+  const chaps = ["all"].concat(Array.from(new Set(DATA.ENDINGS.map(function (e) { return e.chapter; }))));
+  const rows = DATA.ENDINGS.filter(function (e) { return endChap === "all" || e.chapter === endChap; }).map(function (e) {
+    const got = save.endings.indexOf(e.id) >= 0;
+    return '<div class="item' + (got ? "" : " lock") + '"><div><b>' + esc(got ? e.name : "???") + '</b><div class="sub">' + esc(got ? e.desc : e.hint) + '</div></div><span class="tag" style="color:' + RCOL[e.rarity] + '">' + e.rarity + "</span></div>";
+  }).join("");
+  return '<div class="wrap"><button class="back" data-act="go" data-to="hub">もどる</button><h1>エンド図鑑 ' + save.endings.length + '/100</h1><div class="chips">' + chaps.map(function (c) {
+    return '<button class="chip' + (endChap === c ? " on" : "") + '" data-act="endchap" data-c="' + esc(c) + '">' + (c === "all" ? "すべて" : esc(c)) + "</button>";
+  }).join("") + '</div><div class="list">' + rows + "</div></div>";
+}
+function viewStory() {
+  const node = DATA.STORY.find(function (n) { return n.id === save.storyNode; }) || DATA.STORY[0];
+  const choices = (node.choices || []).map(function (c, i) {
+    return '<button class="btn ghost wide" data-act="choice" data-i="' + i + '">' + esc(c.label) + "</button>";
+  }).join("");
+  return '<div class="wrap" style="display:flex;flex-direction:column;min-height:100dvh"><button class="back" data-act="go" data-to="hub">もどる</button><p class="kicker" style="margin-top:1rem">' + esc(node.speaker) + "</p><h1>" + esc(node.title) + '</h1><div class="panel mt" style="flex:1"><p>' + esc(node.body) + "</p></div><div class=\"stack\">" +
+    (choices || '<button class="btn wide" data-act="storynext">' + (node.next ? "つぎへ" : "ひろばへ") + "</button>") + "</div></div>";
+}
+function viewMini() {
+  if (!mini) {
+    const games = [["fish", "ほし釣り", "タイミングで20種"], ["tap", "ほしたたき", "おちる星をタッチ"], ["merge", "マージラボ", "同じ数を合体"], ["rhythm", "リズムスター", "拍にのせる"]];
+    return '<div class="wrap"><button class="back" data-act="go" data-to="hub">もどる</button><h1>ミニゲーム</h1><p class="muted">4つのあそび。エンドにもつながる。</p><div class="list">' + games.map(function (g) {
+      return '<button class="item" data-act="mini" data-id="' + g[0] + '"><div><b>' + g[1] + '</b><div class="sub">' + g[2] + "</div></div></button>";
+    }).join("") + "</div></div>";
+  }
+  if (mini === "fish") return '<div class="wrap"><button class="back" data-act="miniexit">もどる</button><h1>ほし釣り</h1><p class="muted" id="fishmsg">みどりのところでタップ</p><div class="fishbar"><i class="fishknob" id="fishknob"></i></div><button class="btn wide mt" data-act="cast">ひく</button></div>';
+  if (mini === "tap") return '<div class="wrap"><button class="back" data-act="miniexit">もどる</button><h1>ほしたたき</h1><p class="num muted" id="tapinfo">40s　0てん</p><div class="play" id="tapbox"></div></div>';
+  if (mini === "merge") {
+    if (!merge) merge = { grid: Array.from({ length: 20 }, function () { return 1 + Math.floor(Math.random() * 3); }), sel: null, moves: 24, merges: 0, max: 3 };
+    return '<div class="wrap"><button class="back" data-act="miniexit">もどる</button><h1>マージラボ</h1><p class="num muted">のこり ' + merge.moves + "　合体 " + merge.merges + '</p><div class="board">' + merge.grid.map(function (n, i) {
+      const hue = 30 + n * 28;
+      return '<button class="cell' + (merge.sel === i ? " on" : "") + '" style="background:hsl(' + hue + ' 60% 42%)" data-act="cell" data-i="' + i + '">' + n + "</button>";
+    }).join("") + "</div></div>";
+  }
+  return '<div class="wrap"><button class="back" data-act="miniexit">もどる</button><h1>リズムスター</h1><p class="num muted" id="rhinfo">0コンボ</p><div class="lanes" id="lanes">' + [0, 1, 2, 3].map(function (i) {
+    return '<button class="lane" data-act="lane" data-i="' + i + '"><i class="hitline"></i></button>';
+  }).join("") + '<p class="sub">D F J K またはレーンをタップ</p></div>';
+}
+function townCost(id, lv) {
+  const def = DATA.TOWN.find(function (t) { return t.id === id; });
+  return Math.floor(def.base * Math.pow(1.55, lv));
+}
+function viewTown() {
+  const tabs = [["shop", "店"], ["enhance", "強化"], ["build", "まち"], ["prestige", "転生"], ["missions", "日課"], ["settings", "設定"]];
+  let body = "";
+  if (townTab === "shop") {
+    const items = [["tix1", "チケット×1", "250 G"], ["tix10", "チケット×10", "2,200 G"], ["dust", "ほしくず×8", "400 G"], ["seed", "ほしのたね", "180 G"]];
+    body = items.map(function (it) {
+      return '<div class="item"><div><b>' + it[1] + '</b><div class="sub">' + it[2] + '</div></div><button class="btn" data-act="buy" data-id="' + it[0] + '">かう</button></div>';
+    }).join("") + '<div class="panel mt"><p class="sub">こころ</p><p>やさしさ ' + save.stats.kindness + "　ゆうき " + save.stats.courage + "　こうきしん " + save.stats.curiosity + "　よくばり " + save.stats.greed + "</p></div>";
+  } else if (townTab === "enhance") {
+    const rows = Object.keys(save.ownedUnits).map(function (id) {
+      const u = unitById(id);
+      const o = save.ownedUnits[id];
+      const cost = 20 + o.lb * 15;
+      return '<div class="item"><div><b>' + esc(u.name) + " +" + o.lb + '</b><div class="sub">ほしくず ' + cost + "</div></div><button class=\"btn ghost\" data-act=\"enh\" data-kind=\"unit\" data-id=\"" + id + '"' + (o.lb >= 5 ? " disabled" : "") + ">+1</button></div>";
+    });
+    body = rows.join("") || "<p>まだない</p>";
+    body += "<h2 class='mt'>ぶき</h2>";
+    body += Object.keys(save.ownedWeapons).map(function (id) {
+      const w = weaponById(id);
+      const o = save.ownedWeapons[id];
+      return '<div class="item"><div><b>' + esc(w.name) + " +" + o.lb + '</b></div><button class="btn ghost" data-act="enh" data-kind="weapon" data-id="' + id + '"' + (o.lb >= 5 ? " disabled" : "") + ">+1</button></div>";
+    }).join("");
+    const fuseBtns = Object.keys(save.ownedUnits).filter(function (id) { return save.ownedUnits[id].copies >= 1; }).map(function (id) {
+      const on = fuse.indexOf(id) >= 0;
+      return '<button class="chip' + (on ? " on" : "") + '" data-act="fuse" data-id="' + id + '">' + esc(unitById(id).name) + "</button>";
+    }).join("");
+    body += '<div class="panel mt"><p>同じレアを3体えらんで合体</p><div class="chips">' + fuseBtns + '</div><button class="btn wide mt" data-act="fusego"' + (fuse.length === 3 ? "" : " disabled") + ">合体する</button></div>";
+  } else if (townTab === "build") {
+    body = DATA.TOWN.map(function (t) {
+      const lv = save.town[t.id] || 0;
+      const cost = townCost(t.id, lv);
+      return '<div class="item"><div><b>' + t.name + " Lv" + lv + "/" + t.max + '</b><div class="sub">' + t.desc + "　" + cost.toLocaleString() + ' G</div></div><button class="btn" data-act="up" data-id="' + t.id + '"' + (lv >= t.max ? " disabled" : "") + ">たてる</button></div>";
+    }).join("");
+  } else if (townTab === "prestige") {
+    const ok = save.level >= 18 || save.flags.tree_restored;
+    body = '<div class="panel"><p>いまの祝福 ' + save.blessing + "%　うまれかわり " + save.prestige + '回</p><p class="sub mt">レベル18、またはおはなしできを還すと、星になってやり直せる。なかまとエンドは残る。</p><button class="btn wide mt" data-act="prestige"' + (ok ? "" : " disabled") + ">うまれかわる</button></div>";
+  } else if (townTab === "missions") {
+    body = '<button class="btn wide" data-act="calendar">きょうのカレンダー（' + save.calendarClaimed + "/28）</button>";
+    body += DATA.DAILY.map(function (d) {
+      const start = save.daily[d.id + "_start"] || 0;
+      const p = Math.max(0, (save.stats[d.key] || 0) - start);
+      const done = save.daily[d.id] === 1;
+      return '<div class="item"><div><b>' + d.name + '</b><div class="sub">' + Math.min(p, d.need) + "/" + d.need + '</div></div><button class="btn ghost" data-act="daily" data-id="' + d.id + '"' + (done || p < d.need ? " disabled" : "") + ">うけとる</button></div>";
+    }).join("");
+  } else {
+    body = '<label class="sub">なまえ</label><input id="namebox" type="text" maxlength="12" value="' + esc(save.playerName) + '"><label class="sub">ひみつのことば</label><div class="gap"><input id="codebox" type="text" maxlength="16" placeholder="ことば"><button class="btn" data-act="code">いれる</button></div>' +
+      '<label class="sub">マスター</label><input type="range" min="0" max="1" step="0.05" value="' + save.settings.master + '" data-set="master">' +
+      '<label class="sub">こうか</label><input type="range" min="0" max="1" step="0.05" value="' + save.settings.sfx + '" data-set="sfx">' +
+      '<label class="sub">おんがく</label><input type="range" min="0" max="1" step="0.05" value="' + save.settings.music + '" data-set="music">' +
+      '<label class="sub"><input type="checkbox" data-act="shake"' + (save.settings.shake ? " checked" : "") + "> ゆれ</label>";
+  }
+  return '<div class="wrap"><div class="head"><button class="back" data-act="go" data-to="hub">もどる</button><span class="num">' + save.gold.toLocaleString() + ' G</span></div><h1>まち</h1><div class="chips">' + tabs.map(function (t) {
+    return '<button class="chip' + (townTab === t[0] ? " on" : "") + '" data-act="towntab" data-tab="' + t[0] + '">' + t[1] + "</button>";
+  }).join("") + '</div><div class="list">' + body + "</div></div>";
+}
+function viewResult() {
+  if (!lastRun) return '<div class="wrap"><button class="btn" data-act="go" data-to="hub">ひろばへ</button></div>';
+  const d = DATA.DUNGEONS.find(function (x) { return x.id === lastRun.dungeonId; });
+  return '<div class="wrap" style="display:flex;flex-direction:column;justify-content:center;min-height:100dvh"><p class="kicker">' + (lastRun.cleared ? "CLEAR" : "RETREAT") + "</p><h1>" + (lastRun.cleared ? "クリア！" : "おつかれさま") + '</h1><p class="muted">' + esc(d ? d.name : "") + '</p><div class="panel mt stats"><div><span>たいじ</span><strong>' + lastRun.kills + '</strong></div><div><span>コンボ</span><strong>' + lastRun.combo + '</strong></div><div><span>じかん</span><strong>' + Math.floor(lastRun.time) + 's</strong></div><div><span>ゴールド</span><strong>+' + lastRun.gold + '</strong></div><div><span>XP</span><strong>+' + lastRun.xp + '</strong></div><div><span>チケット</span><strong>+' + lastRun.tickets + "</strong></div></div>" +
+    (lastRun.perfect ? '<p class="mt" style="color:var(--mint)">ノーダメージ！</p>' : "") +
+    '<div class="gap mt"><button class="btn" data-act="again">もういちど</button><button class="btn ghost" data-act="go" data-to="hub">ひろば</button></div></div>';
+}
+function view() {
+  if (screen === "title") return viewTitle();
+  if (screen === "hub") return viewHub();
+  if (screen === "arena") return inArena ? "" : viewArenaPick();
+  if (screen === "gacha") return viewGacha();
+  if (screen === "collection") return viewCollection();
+  if (screen === "endings") return viewEndings();
+  if (screen === "story") return viewStory();
+  if (screen === "minigames") return viewMini();
+  if (screen === "town") return viewTown();
+  return viewResult();
+}
+
+function go(next) {
+  if (next !== "arena") inArena = false;
+  if (next !== "minigames") mini = null;
+  screen = next;
+  render();
+}
+function render() {
+  const prev = stopLoops;
+  stopLoops = function () {};
+  prev();
+  if (screen === "arena" && inArena) {
+    app.innerHTML = '<div class="stage"><div class="hud"><button class="pill" data-act="pause">いちじていし</button><div class="pill num" id="hudstat">0s</div></div><div class="hp"><i id="hpfill"></i></div><canvas id="cv"></canvas><div id="overlay" hidden></div></div>';
+    beginArena();
+  } else {
+    app.innerHTML = view();
+    if (mini === "fish") beginFish();
+    if (mini === "tap") beginTap();
+    if (mini === "rhythm") beginRhythm();
+  }
+  paintModal();
+}
+
+function pickRarity(force) {
+  if (force) return force;
+  const luck = save.town.luck || 0;
+  if (save.pityUr >= 80) return Math.random() < 0.12 ? "LR" : "UR";
+  if (save.pity >= 18 && Math.random() < 0.55) return "SSR";
+  const bag = DATA.RATES.map(function (x) {
+    return { r: x.r, w: x.r === "N" ? x.w - luck * 0.8 : x.w + luck * 0.25 };
+  });
+  const total = bag.reduce(function (a, b) { return a + Math.max(0.1, b.w); }, 0);
+  let roll = Math.random() * total;
+  for (const b of bag) {
+    roll -= Math.max(0.1, b.w);
+    if (roll <= 0) return b.r;
+  }
+  return "N";
+}
+function pullOne(guaranteed) {
+  save.pity += 1;
+  save.pityUr += 1;
+  bump("pulls");
+  let r = pickRarity(guaranteed);
+  if (save.pityUr >= 90) r = "UR";
+  if (rarityRank(r) >= rarityRank("SR")) bump("srPlusPulls");
+  if (rarityRank(r) >= rarityRank("UR")) { bump("urPulls"); save.pityUr = 0; }
+  if (rarityRank(r) >= rarityRank("SSR")) save.pity = 0;
+  const poolU = DATA.UNITS.filter(function (u) { return u.rarity === r; });
+  const poolW = DATA.WEAPONS.filter(function (w) { return w.rarity === r; });
+  if (poolW.length && Math.random() < 0.28) {
+    const w = poolW[Math.floor(Math.random() * poolW.length)];
+    const neu = !save.ownedWeapons[w.id];
+    const cur = save.ownedWeapons[w.id] || { copies: 0, lb: 0 };
+    cur.copies += 1;
+    if (cur.copies >= 3 && cur.lb < 5) { cur.copies -= 3; cur.lb += 1; }
+    save.ownedWeapons[w.id] = cur;
+    if (neu) flag("own_" + w.id);
+    return { kind: "weapon", id: w.id, rarity: r, neu: neu };
+  }
+  const u = poolU[Math.floor(Math.random() * poolU.length)] || DATA.UNITS[0];
+  const neu = !save.ownedUnits[u.id];
+  const cur = save.ownedUnits[u.id] || { copies: 0, lb: 0 };
+  cur.copies += 1;
+  if (cur.copies >= 3 && cur.lb < 5) { cur.copies -= 3; cur.lb += 1; save.starDust += 2; }
+  save.ownedUnits[u.id] = cur;
+  return { kind: "unit", id: u.id, rarity: r, neu: neu };
+}
+
+let live = null;
+function beginArena() {
+  const canvas = document.getElementById("cv");
+  const ctx = canvas.getContext("2d");
+  const dgn = DATA.DUNGEONS.find(function (d) { return d.id === dungeonId; }) || DATA.DUNGEONS[0];
+  const pw = power();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const W = 1800, H = 1800;
+  const keys = new Set();
+  let injected = [];
+  const joy = { x: 0, y: 0, active: false, id: -1 };
+  const player = { x: W / 2, y: H / 2, vx: 0, vy: 0, facing: 0, r: 16, hp: pw.hp, max: pw.hp, flash: 0, lv: 1, xp: 0, need: 12 };
+  const skills = { rate: 1 };
+  const enemies = [];
+  const bullets = [];
+  const gems = [];
+  const parts = [];
+  const floats = [];
+  let time = 0, kills = 0, combo = 0, comboT = 0, bosses = 0, dmgTaken = 0, goldBonus = 0, spawn = 0, fire = 0, nova = 0, ended = false, paused = false, hurtCd = 0, shield = 0, raf = 0, last = performance.now(), bossSpawned = false;
+  live = { skills: skills, player: player };
+  function resize() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    canvas.width = Math.floor(canvas.clientWidth * dpr);
+    canvas.height = Math.floor(canvas.clientHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+  function onKey(e) {
+    if (e.type === "keydown") keys.add(e.code);
+    else keys.delete(e.code);
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].indexOf(e.code) >= 0) e.preventDefault();
+    if (e.code === "Escape" && e.type === "keydown") openPause();
+  }
+  window.addEventListener("keydown", onKey);
+  window.addEventListener("keyup", onKey);
+  function pointer(e, down) {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    if (down && x < rect.width * 0.55) {
+      joy.active = true; joy.id = e.pointerId; joy.x = 0; joy.y = 0;
+      canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    } else if (!down && e.pointerId === joy.id) {
+      joy.active = false; joy.x = 0; joy.y = 0;
+    }
+  }
+  function pointerMove(e) {
+    if (!joy.active || e.pointerId !== joy.id) return;
+    const rect = canvas.getBoundingClientRect();
+    const dx = e.clientX - rect.left - rect.width * 0.18;
+    const dy = e.clientY - rect.top - rect.height * 0.78;
+    const len = Math.hypot(dx, dy) || 1;
+    const mag = Math.min(1, len / 56);
+    joy.x = (dx / len) * mag;
+    joy.y = (dy / len) * mag;
+  }
+  canvas.addEventListener("pointerdown", function (e) { pointer(e, true); });
+  canvas.addEventListener("pointerup", function (e) { pointer(e, false); });
+  canvas.addEventListener("pointercancel", function (e) { pointer(e, false); });
+  canvas.addEventListener("pointermove", pointerMove);
+  window.__controlsTest = {
+    getYaw: function () { return player.facing; },
+    getSpeed: function () { return Math.hypot(player.vx, player.vy); },
+    setKeys: function (codes) { injected = codes.slice(); },
+    getPos: function () { return { x: player.x, y: player.y }; },
+  };
+  function down(c) { return keys.has(c) || injected.indexOf(c) >= 0; }
+  function burst(x, y, color, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = 30 + Math.random() * 90;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.4, c: color, r: 2 + Math.random() * 2, a: 1 });
+    }
+  }
+  function spawnEnemy(boss) {
+    const edge = Math.floor(Math.random() * 4);
+    const m = 30;
+    const e = { a: 1, boss: !!boss, flash: 0, freeze: 0, hue: boss ? 350 : [20, 140, 200, 280, 48][Math.floor(Math.random() * 5)] };
+    e.x = edge === 0 ? Math.random() * W : edge === 1 ? W - m : edge === 2 ? Math.random() * W : m;
+    e.y = edge === 0 ? m : edge === 1 ? Math.random() * H : edge === 2 ? H - m : Math.random() * H;
+    const tScale = 1 + time / 90;
+    e.hp = (boss ? 90 : 8) * tScale * (0.7 + save.level * 0.03);
+    e.max = e.hp;
+    e.r = boss ? 34 : 14;
+    e.spd = (boss ? 42 : 50 + Math.random() * 28) * (0.85 + time / 200);
+    enemies.push(e);
+    if (boss) bosses += 1;
+  }
+  function hurtEnemy(e, dmg) {
+    let hit = dmg;
+    if (Math.random() < 0.08 + (skills.crit || 0) * 0.06) hit *= 2;
+    e.hp -= hit;
+    e.flash = 0.08;
+    if ((skills.freeze || 0) && Math.random() < 0.2) e.freeze = 0.4 + skills.freeze * 0.1;
+    floats.push({ x: e.x, y: e.y - 10, text: String(Math.floor(hit)), life: 0.6, c: "#fff6d8", a: 1 });
+    if (e.hp <= 0) {
+      e.a = 0;
+      kills += 1;
+      combo += 1;
+      comboT = 1.4 + (skills.combo || 0) * 0.3;
+      beep(520 + Math.min(combo, 12) * 30, 0.05, "square", 0.04);
+      burst(e.x, e.y, e.boss ? "#ffd56a" : "#ff8aa0", e.boss ? 16 : 7);
+      gems.push({ x: e.x, y: e.y, vx: 0, vy: 0, v: e.boss ? 8 : 2, a: 1 });
+      if (e.boss) goldBonus += 30;
+      player.xp += e.boss ? 10 : 2;
+      if (player.xp >= player.need) {
+        player.xp -= player.need;
+        player.lv += 1;
+        player.need = 10 + player.lv * 4;
+        offerLevel();
+      }
+    }
+  }
+  function offerLevel() {
+    paused = true;
+    beep(660, 0.12, "triangle", 0.06);
+    const pool = DATA.SKILLS.filter(function (sk) { return (skills[sk.id] || 0) < sk.max; });
+    const pick = [];
+    const bag = pool.slice();
+    while (pick.length < 3 && bag.length) {
+      const i = Math.floor(Math.random() * bag.length);
+      pick.push(bag.splice(i, 1)[0]);
+    }
+    const ov = document.getElementById("overlay");
+    ov.hidden = false;
+    ov.innerHTML = '<div class="panel"><h2>レベルアップ</h2><div class="stack">' + pick.map(function (sk) {
+      return '<button class="btn ghost wide" data-act="skill" data-id="' + sk.id + '">' + sk.name + "　Lv" + ((skills[sk.id] || 0) + 1) + '<span class="sub" style="display:block">' + sk.desc + "</span></button>";
+    }).join("") + "</div></div>";
+  }
+  function openPause() {
+    paused = true;
+    const ov = document.getElementById("overlay");
+    ov.hidden = false;
+    ov.innerHTML = '<div class="panel"><h2>きゅうけい</h2><div class="stack"><button class="btn wide" data-act="resume">つづける</button><button class="btn ghost wide" data-act="leave">ひろばへ</button></div></div>';
+  }
+  live.openPause = openPause;
+  live.resume = function () { paused = false; document.getElementById("overlay").hidden = true; };
+  live.learn = function (id) {
+    skills[id] = (skills[id] || 0) + 1;
+    if (id === "hp") { player.max += 16; player.hp = Math.min(player.max, player.hp + 16); }
+    if (id === "shield") shield = (skills.shield || 1);
+    paused = false;
+    const ov = document.getElementById("overlay");
+    if (ov) ov.hidden = true;
+    beep(740, 0.08, "sine", 0.05);
+  };
+  function finish(cleared) {
+    if (ended) return;
+    ended = true;
+    inArena = false;
+    const perfect = dmgTaken <= 0;
+    const gold = Math.floor((40 + kills * 2 + (cleared ? 80 : 0) + goldBonus) * dgn.goldMul * (save.blessing / 100) * (1 + (skills.gold || 0) * 0.15));
+    const xp = Math.floor((20 + kills + (cleared ? 60 : 0)) * dgn.xpMul);
+    const tickets = (cleared ? 1 : 0) + (perfect ? 1 : 0) + (combo >= 80 ? 1 : 0);
+    const seeds = Math.random() < dgn.seedChance + (save.town.tree || 0) * 0.02 ? 1 : 0;
+    lastRun = { dungeonId: dgn.id, cleared: cleared, time: time, kills: kills, gold: gold, xp: xp, tickets: tickets, combo: combo, perfect: perfect };
+    if (time >= 90) flag("survive90");
+    if (time >= 120) flag("survive120");
+    if (dgn.id === "spire" && save.equippedUnit === "u01") flag("solo_spire");
+    if (save.equippedUnit === String(save.flags.lastEquipUnit || "")) bump("sameEquipRuns");
+    else save.stats.sameEquipRuns = 1;
+    save.flags.lastEquipUnit = save.equippedUnit;
+    bump("runs");
+    bump("kills", kills);
+    bump("bosses", bosses);
+    bump("damageTaken", dmgTaken);
+    save.stats.maxCombo = Math.max(save.stats.maxCombo, combo);
+    if (cleared) save.dungeonClears[dgn.id] = (save.dungeonClears[dgn.id] || 0) + 1;
+    if (perfect) bump("perfectRuns");
+    addGold(gold);
+    addXp(xp);
+    save.tickets += tickets;
+    save.seeds += seeds;
+    if (save.seeds >= 10) flag("seeds10");
+    if (save.seeds >= 100) flag("seeds100");
+    screen = "result";
+    sync(cleared ? "クリア！" : "おつかれさま");
+    beep(cleared ? 660 : 180, 0.2, "triangle", 0.07);
+    render();
+  }
+  live.finishLeave = function () { finish(false); };
+  function step(dt) {
+    time += dt;
+    comboT -= dt;
+    if (comboT <= 0) combo = 0;
+    hurtCd = Math.max(0, hurtCd - dt);
+    player.flash = Math.max(0, player.flash - dt);
+    let mx = 0, my = 0;
+    if (down("KeyA") || down("ArrowLeft")) mx -= 1;
+    if (down("KeyD") || down("ArrowRight")) mx += 1;
+    if (down("KeyW") || down("ArrowUp")) my -= 1;
+    if (down("KeyS") || down("ArrowDown")) my += 1;
+    if (joy.active) { mx += joy.x; my += joy.y; }
+    const mag = Math.hypot(mx, my);
+    if (mag > 1) { mx /= mag; my /= mag; }
+    const spd = 210 * pw.spd * (1 + (skills.speed || 0) * 0.08);
+    player.vx = mx * spd;
+    player.vy = my * spd;
+    if (mag > 0.05) player.facing = Math.atan2(player.vy, player.vx);
+    player.x = Math.max(20, Math.min(W - 20, player.x + player.vx * dt));
+    player.y = Math.max(20, Math.min(H - 20, player.y + player.vy * dt));
+    spawn -= dt;
+    if (spawn <= 0) {
+      spawn = Math.max(0.28, 0.85 - time / 140);
+      spawnEnemy(false);
+      if (time > 20 && Math.random() < 0.25) spawnEnemy(false);
+    }
+    if (!bossSpawned && time > dgn.duration * 0.55) { bossSpawned = true; spawnEnemy(true); }
+    fire -= dt;
+    const cd = 0.42 / (pw.rate * (0.7 + (skills.rate || 1) * 0.25));
+    if (fire <= 0) {
+      let best = null, bd = 1e9;
+      for (const e of enemies) {
+        if (!e.a) continue;
+        const d = Math.hypot(e.x - player.x, e.y - player.y);
+        if (d < bd) { bd = d; best = e; }
+      }
+      if (best) {
+        fire = cd;
+        const base = Math.atan2(best.y - player.y, best.x - player.x);
+        const n = 1 + (skills.multi || 0);
+        for (let i = 0; i < n; i++) {
+          const ang = base + (i - (n - 1) / 2) * 0.16;
+          const sp = 340;
+          bullets.push({ x: player.x, y: player.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, dmg: pw.atk * (1 + (skills.big || 0) * 0.12), r: 4 + (skills.big || 0), pierce: pw.pierce + (skills.pierce || 0), life: 1.2, homing: skills.homing || 0, a: 1 });
+        }
+      }
+    }
+    nova -= dt;
+    if ((skills.nova || 0) && nova <= 0) {
+      nova = Math.max(1.4, 4.2 - skills.nova * 0.45);
+      burst(player.x, player.y, "#ffe08a", 18);
+      for (const e of enemies) if (e.a && Math.hypot(e.x - player.x, e.y - player.y) < 90 + skills.nova * 12) hurtEnemy(e, pw.atk * 0.9);
+    }
+    const oc = skills.orbit || 0;
+    if (oc) {
+      const orbitA = time * 3;
+      for (let i = 0; i < oc; i++) {
+        const ang = orbitA + (i * Math.PI * 2) / oc;
+        const ox = player.x + Math.cos(ang) * 48;
+        const oy = player.y + Math.sin(ang) * 48;
+        for (const e of enemies) if (e.a && Math.hypot(e.x - ox, e.y - oy) < e.r + 10) hurtEnemy(e, pw.atk * 0.2);
+      }
+    }
+    for (const b of bullets) {
+      if (!b.a) continue;
+      if (b.homing) {
+        let best = null, bd = 220;
+        for (const e of enemies) {
+          if (!e.a) continue;
+          const d = Math.hypot(e.x - b.x, e.y - b.y);
+          if (d < bd) { bd = d; best = e; }
+        }
+        if (best) {
+          const ang = Math.atan2(best.y - b.y, best.x - b.x);
+          b.vx = Math.cos(ang) * 340;
+          b.vy = Math.sin(ang) * 340;
+        }
+      }
+      b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+      if (b.life <= 0) b.a = 0;
+      for (const e of enemies) {
+        if (!b.a || !e.a) continue;
+        if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r) {
+          hurtEnemy(e, b.dmg);
+          b.pierce -= 1;
+          if (b.pierce <= 0) b.a = 0;
+        }
+      }
+    }
+    for (const e of enemies) {
+      if (!e.a) continue;
+      e.flash = Math.max(0, e.flash - dt);
+      if (e.freeze > 0) { e.freeze -= dt; continue; }
+      const ang = Math.atan2(player.y - e.y, player.x - e.x);
+      e.x += Math.cos(ang) * e.spd * dt;
+      e.y += Math.sin(ang) * e.spd * dt;
+      if (Math.hypot(e.x - player.x, e.y - player.y) < e.r + player.r && hurtCd <= 0) {
+        if (shield > 0) { shield -= 1; burst(player.x, player.y, "#fff", 8); }
+        else {
+          const dmg = e.boss ? 16 : 8;
+          player.hp -= dmg;
+          dmgTaken += dmg;
+          player.flash = 0.15;
+          hurtCd = 0.55;
+          beep(140, 0.08, "sawtooth", 0.05);
+          if (player.hp <= 0) finish(false);
+        }
+      }
+    }
+    const magnet = 70 + (skills.magnet || 0) * 36;
+    for (const g of gems) {
+      if (!g.a) continue;
+      const d = Math.hypot(player.x - g.x, player.y - g.y);
+      if (d < magnet) {
+        g.x += (player.x - g.x) * Math.min(1, dt * 8);
+        g.y += (player.y - g.y) * Math.min(1, dt * 8);
+      }
+      if (d < 18) { g.a = 0; goldBonus += g.v; }
+    }
+    for (const p of parts) { if (!p.a) continue; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) p.a = 0; }
+    for (const f of floats) { if (!f.a) continue; f.y -= 24 * dt; f.life -= dt; if (f.life <= 0) f.a = 0; }
+    if (time >= dgn.duration) finish(true);
+  }
+  function draw() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    ctx.fillStyle = dgn.tint;
+    ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+    ctx.translate(-player.x, -player.y);
+    ctx.strokeStyle = "rgba(244,241,234,0.12)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    for (const g of gems) {
+      if (!g.a) continue;
+      ctx.fillStyle = "#3ecf8e";
+      ctx.beginPath(); ctx.arc(g.x, g.y, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const e of enemies) {
+      if (!e.a) continue;
+      ctx.save();
+      ctx.globalAlpha = e.flash > 0 ? 0.55 : 1;
+      ctx.fillStyle = "hsl(" + e.hue + " 70% 58%)";
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1a1420";
+      ctx.beginPath(); ctx.arc(e.x - e.r * 0.28, e.y - e.r * 0.1, Math.max(2, e.r * 0.16), 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(e.x + e.r * 0.28, e.y - e.r * 0.1, Math.max(2, e.r * 0.16), 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    for (const b of bullets) {
+      if (!b.a) continue;
+      ctx.fillStyle = "#f4f1ea";
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+    }
+    const oc = skills.orbit || 0;
+    for (let i = 0; i < oc; i++) {
+      const ang = time * 3 + (i * Math.PI * 2) / oc;
+      ctx.fillStyle = "#e8b86d";
+      ctx.beginPath();
+      ctx.arc(player.x + Math.cos(ang) * 48, player.y + Math.sin(ang) * 48, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.save();
+    ctx.globalAlpha = player.flash > 0 ? 0.45 : 1;
+    ctx.fillStyle = "#f0c36a";
+    ctx.beginPath(); ctx.arc(player.x, player.y, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1a1420";
+    ctx.beginPath(); ctx.arc(player.x - 5, player.y - 2, 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(player.x + 5, player.y - 2, 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.font = "12px sans-serif";
+    for (const f of floats) {
+      if (!f.a) continue;
+      ctx.globalAlpha = Math.max(0, f.life);
+      ctx.fillStyle = f.c;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.globalAlpha = 1;
+    }
+    for (const p of parts) {
+      if (!p.a) continue;
+      ctx.globalAlpha = Math.max(0, p.life * 2);
+      ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+    if (joy.active && !reduce) {
+      ctx.strokeStyle = "rgba(244,241,234,0.35)";
+      ctx.beginPath(); ctx.arc(w * 0.18, h * 0.78, 48, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "rgba(244,241,234,0.75)";
+      ctx.beginPath(); ctx.arc(w * 0.18 + joy.x * 36, h * 0.78 + joy.y * 36, 14, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function loop(now) {
+    const raw = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!paused && !ended) {
+      let acc = raw;
+      while (acc > 0) { const s = Math.min(1 / 60, acc); step(s); acc -= s; }
+    }
+    if (!ended) draw();
+    const hud = document.getElementById("hudstat");
+    if (hud) hud.textContent = dgn.name + " " + Math.floor(time) + "s　Lv" + player.lv + "　K" + kills + "　C" + combo;
+    const hp = document.getElementById("hpfill");
+    if (hp) hp.style.width = Math.max(0, (player.hp / player.max) * 100) + "%";
+    if (!ended) raf = requestAnimationFrame(loop);
+  }
+  raf = requestAnimationFrame(loop);
+  stopLoops = function () {
+    ended = true;
+    cancelAnimationFrame(raf);
+    window.removeEventListener("keydown", onKey);
+    window.removeEventListener("keyup", onKey);
+    ro.disconnect();
+    if (window.__controlsTest) delete window.__controlsTest;
+    live = null;
+  };
+}
+
+let fishPos = 0;
+function beginFish() {
+  let p = 0, d = 1, last = performance.now(), raf = 0, alive = true;
+  const knob = document.getElementById("fishknob");
+  function loop(now) {
+    if (!alive) return;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    p += d * dt * 1.35;
+    if (p > 1) { p = 1; d = -1; }
+    if (p < 0) { p = 0; d = 1; }
+    fishPos = p;
+    if (knob) knob.style.left = (p * 100) + "%";
+    raf = requestAnimationFrame(loop);
+  }
+  raf = requestAnimationFrame(loop);
+  stopLoops = function () { alive = false; cancelAnimationFrame(raf); };
+}
+function beginTap() {
+  const box = document.getElementById("tapbox");
+  let stars = [], score = 0, left = 40, alive = true;
+  const spawn = setInterval(function () {
+    if (!alive) return;
+    const id = "s" + Math.random().toString(36).slice(2);
+    const el = document.createElement("button");
+    el.className = "star";
+    el.style.left = (8 + Math.random() * 84) + "%";
+    el.style.top = "-8%";
+    el.dataset.act = "star";
+    el.dataset.id = id;
+    el.type = "button";
+    box.appendChild(el);
+    stars.push({ id: id, el: el, y: -8 });
+  }, 380);
+  const move = setInterval(function () {
+    stars.forEach(function (st) { st.y += 3.4; st.el.style.top = st.y + "%"; });
+    stars = stars.filter(function (st) { if (st.y > 110) { st.el.remove(); return false; } return true; });
+  }, 50);
+  const timer = setInterval(function () {
+    left -= 1;
+    const info = document.getElementById("tapinfo");
+    if (info) info.textContent = left + "s　" + score + "てん";
+    if (left <= 0) {
+      alive = false;
+      const sc = score;
+      mini = null;
+      commit(function () {
+        bump("taps", sc);
+        bump("minigamesPlayed");
+        flag("mini_tap");
+        save.stats.tapHigh = Math.max(save.stats.tapHigh, sc);
+        addGold(20 + sc);
+        if (sc >= 400) save.tickets += 2;
+      }, sc + "てん");
+    }
+  }, 1000);
+  window.__tapScore = function (id) {
+    const i = stars.findIndex(function (st) { return st.id === id; });
+    if (i < 0) return;
+    stars[i].el.remove();
+    stars.splice(i, 1);
+    score += 10;
+    beep(620, 0.04, "square", 0.04);
+    const info = document.getElementById("tapinfo");
+    if (info) info.textContent = left + "s　" + score + "てん";
+  };
+  stopLoops = function () {
+    alive = false;
+    clearInterval(spawn); clearInterval(move); clearInterval(timer);
+    window.__tapScore = null;
+  };
+}
+function beginRhythm() {
+  const lanes = Array.from(document.querySelectorAll(".lane"));
+  const notes = [];
+  let combo = 0, best = 0, alive = true, spawnT = 0, last = performance.now(), raf = 0, time = 0;
+  const keys = ["KeyD", "KeyF", "KeyJ", "KeyK"];
+  function hit(i) {
+    let bestN = null, bd = 18;
+    for (const n of notes) {
+      if (n.lane !== i || n.dead) continue;
+      const dist = Math.abs(n.y - 78);
+      if (dist < bd) { bd = dist; bestN = n; }
+    }
+    if (bestN) {
+      bestN.dead = true;
+      bestN.el.remove();
+      combo += 1;
+      best = Math.max(best, combo);
+      beep(500 + combo * 12, 0.05, "square", 0.04);
+    } else combo = 0;
+    const info = document.getElementById("rhinfo");
+    if (info) info.textContent = combo + "コンボ";
+  }
+  function onKey(e) {
+    const i = keys.indexOf(e.code);
+    if (i >= 0 && e.type === "keydown") hit(i);
+  }
+  window.addEventListener("keydown", onKey);
+  window.__lane = hit;
+  function loop(now) {
+    if (!alive) return;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    time += dt;
+    spawnT -= dt;
+    if (spawnT <= 0) {
+      spawnT = 0.62;
+      const lane = Math.floor(Math.random() * 4);
+      const el = document.createElement("i");
+      el.className = "note";
+      lanes[lane].appendChild(el);
+      notes.push({ lane: lane, y: -10, el: el, dead: false });
+    }
+    for (const n of notes) {
+      if (n.dead) continue;
+      n.y += dt * 48;
+      n.el.style.top = n.y + "%";
+      if (n.y > 108) { n.dead = true; n.el.remove(); combo = 0; }
+    }
+    if (time > 24) {
+      alive = false;
+      const c = best;
+      mini = null;
+      commit(function () {
+        bump("rhythm");
+        bump("minigamesPlayed");
+        flag("mini_rhythm");
+        save.stats.rhythmCombo = Math.max(save.stats.rhythmCombo, c);
+        addGold(30 + c * 2);
+      }, "コンボ " + c);
+      return;
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  raf = requestAnimationFrame(loop);
+  stopLoops = function () {
+    alive = false;
+    cancelAnimationFrame(raf);
+    window.removeEventListener("keydown", onKey);
+    window.__lane = null;
+  };
+}
+
+function boot(fresh) {
+  beep(520, 0.08, "triangle", 0.05);
+  if (fresh) {
+    try { localStorage.removeItem(MAIN); } catch (e) {}
+    save = defaultSave();
+  } else save = load();
+  const idle = collectIdle();
+  applyLogin();
+  rollDaily();
+  const hour = jstHour();
+  if (hour < 5) save.stats.nightPlays = Math.max(save.stats.nightPlays, 1);
+  if (hour >= 5 && hour < 10) save.stats.morningPlays = Math.max(save.stats.morningPlays, 1);
+  booted = true;
+  screen = "hub";
+  startMusic();
+  sync(idle > 0 ? "おかえり。おきみやげ " + idle + " G" : "");
+  render();
+}
+
+function downloadGame() {
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    const a = document.createElement("a");
+    a.href = "/download";
+    a.setAttribute("download", "dopagaki.html");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return;
+  }
+  const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "dopagaki.html";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+}
+
+function onClick(e) {
+  const b = e.target.closest("[data-act]");
+  if (!b || b.disabled) return;
+  const act = b.dataset.act;
+  if (act === "download") { downloadGame(); return; }
+  if (act === "boot") { boot(b.dataset.fresh === "1"); return; }
+  if (act === "go") { go(b.dataset.to); return; }
+  if (act === "tree") {
+    commit(function () {
+      save.stats.treeTaps += 1;
+      if (save.stats.treeTaps % 5 === 0) addGold(5);
+    }, save.stats.treeTaps + 1 >= 20 ? "きがくすぐったそう" : "きをなでた");
+    beep(400, 0.05, "sine", 0.04);
+    return;
+  }
+  if (act === "pickd") { dungeonId = b.dataset.id; render(); return; }
+  if (act === "depart") { inArena = true; screen = "arena"; beep(300, 0.08, "square", 0.04); render(); return; }
+  if (act === "pause" && live) { live.openPause(); return; }
+  if (act === "resume" && live) { live.resume(); return; }
+  if (act === "leave" && live) { live.finishLeave(); return; }
+  if (act === "skill" && live) { live.learn(b.dataset.id); return; }
+  if (act === "pull") {
+    const n = Number(b.dataset.n);
+    if (save.tickets < n) return;
+    beep(480, 0.1, "triangle", 0.06);
+    commit(function () {
+      save.tickets -= n;
+      pulls = [];
+      for (let i = 0; i < n; i++) pulls.push(pullOne(i === n - 1 && n >= 10 ? "SR" : undefined));
+    });
+    return;
+  }
+  if (act === "secretpull") {
+    if (save.tickets < 3) return;
+    commit(function () {
+      save.tickets -= 3;
+      const got = pullOne("UR");
+      got.rarity = "UR";
+      pulls = [got];
+    }, "うらがちゃ！");
+    return;
+  }
+  if (act === "coltab") { colTab = b.dataset.tab; render(); return; }
+  if (act === "equip") {
+    if (b.dataset.kind === "unit") save.equippedUnit = b.dataset.id;
+    else save.equippedWeapon = b.dataset.id;
+    commit(function () {}, "そうびした");
+    return;
+  }
+  if (act === "endchap") { endChap = b.dataset.c; render(); return; }
+  if (act === "choice") {
+    const node = DATA.STORY.find(function (n) { return n.id === save.storyNode; }) || DATA.STORY[0];
+    const c = node.choices[Number(b.dataset.i)];
+    commit(function () {
+      save.storyNode = c.to;
+      flag("node_" + c.to);
+      if (c.effects) for (const k of Object.keys(c.effects)) bump(k, c.effects[k]);
+      if (c.flags) c.flags.forEach(function (f) { flag(f); });
+      if (c.gold) addGold(c.gold);
+      const nxt = DATA.STORY.find(function (n) { return n.id === c.to; });
+      if (nxt && nxt.flags) nxt.flags.forEach(function (f) { flag(f); });
+    });
+    beep(440, 0.05, "sine", 0.04);
+    return;
+  }
+  if (act === "storynext") {
+    const node = DATA.STORY.find(function (n) { return n.id === save.storyNode; }) || DATA.STORY[0];
+    if (!node.next) { go("hub"); return; }
+    commit(function () {
+      save.storyNode = node.next;
+      flag("node_" + node.next);
+      if (node.flags) node.flags.forEach(function (f) { flag(f); });
+    });
+    return;
+  }
+  if (act === "mini") { mini = b.dataset.id; if (mini !== "merge") merge = null; render(); return; }
+  if (act === "miniexit") {
+    if (mini === "merge" && merge) {
+      const m = merge;
+      merge = null; mini = null;
+      commit(function () {
+        bump("merges", m.merges);
+        bump("minigamesPlayed");
+        flag("mini_merge");
+        save.stats.mergeMax = Math.max(save.stats.mergeMax, m.max);
+        addGold(10 + m.merges * 4);
+      });
+      return;
+    }
+    mini = null; render(); return;
+  }
+  if (act === "cast") {
+    const hit = Math.abs(fishPos - 0.5);
+    const q = hit < 0.08 ? 0.95 : hit < 0.18 ? 0.6 : 0.2;
+    const idx = Math.min(DATA.FISH.length - 1, Math.floor(q * (DATA.FISH.length - 1) + Math.random() * 3));
+    const name = DATA.FISH[idx];
+    const msg = document.getElementById("fishmsg");
+    if (msg) msg.textContent = name + (hit < 0.08 ? "！すばらしい" : "");
+    commit(function () {
+      bump("fish");
+      bump("minigamesPlayed");
+      flag("mini_fish");
+      if (!save.flags["fishkind_" + idx]) {
+        flag("fishkind_" + idx);
+        save.stats.fishDex = Object.keys(save.flags).filter(function (k) { return k.indexOf("fishkind_") === 0; }).length;
+      }
+      addGold(hit < 0.08 ? 40 : 12);
+    }, name);
+    beep(hit < 0.08 ? 720 : 240, 0.08, "sine", 0.05);
+    return;
+  }
+  if (act === "star" && window.__tapScore) { window.__tapScore(b.dataset.id); return; }
+  if (act === "cell" && merge) {
+    const i = Number(b.dataset.i);
+    if (merge.sel == null) { merge.sel = i; render(); return; }
+    if (merge.sel === i) { merge.sel = null; render(); return; }
+    const a = merge.sel;
+    if (merge.grid[a] === merge.grid[i] && merge.moves > 0) {
+      merge.grid[i] = merge.grid[i] + 1;
+      merge.grid[a] = 1 + Math.floor(Math.random() * 2);
+      merge.max = Math.max(merge.max, merge.grid[i]);
+      merge.merges += 1;
+      merge.moves -= 1;
+      beep(500, 0.05, "square", 0.04);
+    }
+    merge.sel = null;
+    if (merge.moves <= 0) {
+      const m = merge;
+      merge = null; mini = null;
+      commit(function () {
+        bump("merges", m.merges);
+        bump("minigamesPlayed");
+        flag("mini_merge");
+        save.stats.mergeMax = Math.max(save.stats.mergeMax, m.max);
+        addGold(10 + m.merges * 4);
+      }, "合体 " + m.merges);
+      return;
+    }
+    render();
+    return;
+  }
+  if (act === "lane" && window.__lane) { window.__lane(Number(b.dataset.i)); return; }
+  if (act === "towntab") { townTab = b.dataset.tab; render(); return; }
+  if (act === "buy") {
+    const table = { tix1: [250, "tix", 1], tix10: [2200, "tix", 10], dust: [400, "dust", 8], seed: [180, "seed", 1] };
+    const it = table[b.dataset.id];
+    if (!it || save.gold < it[0]) { showToast("ゴールドがたりない"); return; }
+    commit(function () {
+      addGold(-it[0]);
+      if (it[1] === "tix") save.tickets += it[2];
+      if (it[1] === "dust") save.starDust += it[2];
+      if (it[1] === "seed") {
+        save.seeds += 1;
+        if (save.seeds >= 10) flag("seeds10");
+        if (save.seeds >= 100) flag("seeds100");
+      }
+    }, "かった！");
+    return;
+  }
+  if (act === "enh") {
+    const kind = b.dataset.kind;
+    const o = kind === "unit" ? save.ownedUnits[b.dataset.id] : save.ownedWeapons[b.dataset.id];
+    if (!o) return;
+    const cost = kind === "unit" ? 20 + o.lb * 15 : 16 + o.lb * 12;
+    if (save.starDust < cost || o.lb >= 5) { showToast("ほしくずがたりない"); return; }
+    commit(function () { save.starDust -= cost; o.lb += 1; }, "つよくなった");
+    return;
+  }
+  if (act === "fuse") {
+    const id = b.dataset.id;
+    const i = fuse.indexOf(id);
+    if (i >= 0) fuse.splice(i, 1);
+    else if (fuse.length < 3) fuse.push(id);
+    render();
+    return;
+  }
+  if (act === "fusego") {
+    if (fuse.length !== 3) return;
+    const defs = fuse.map(unitById);
+    const r = defs[0] && defs[0].rarity;
+    if (!r || defs.some(function (d) { return !d || d.rarity !== r; })) { showToast("同じレアを3つ"); return; }
+    const idx = rarityRank(r);
+    if (idx < 0 || idx >= ORDER.length - 1) { showToast("これ以上は合体できない"); return; }
+    if (fuse.some(function (id) { return !save.ownedUnits[id] || save.ownedUnits[id].copies < 1; })) { showToast("コピーがたりない"); return; }
+    commit(function () {
+      fuse.forEach(function (id) { save.ownedUnits[id].copies -= 1; });
+      save.tickets += 1;
+      save.starDust += 4;
+      const next = ORDER[idx + 1];
+      const pool = DATA.UNITS.filter(function (u) { return u.rarity === next; });
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pick) {
+        const cur = save.ownedUnits[pick.id] || { copies: 0, lb: 0 };
+        cur.copies += 1;
+        save.ownedUnits[pick.id] = cur;
+      }
+      fuse = [];
+    }, "合体した！");
+    return;
+  }
+  if (act === "up") {
+    const id = b.dataset.id;
+    const def = DATA.TOWN.find(function (t) { return t.id === id; });
+    const lv = save.town[id] || 0;
+    const cost = townCost(id, lv);
+    if (lv >= def.max || save.gold < cost) { showToast("ゴールドがたりない"); return; }
+    commit(function () { addGold(-cost); save.town[id] = lv + 1; }, def.name + " Lv" + (lv + 1));
+    return;
+  }
+  if (act === "prestige") {
+    if (save.level < 18 && !save.flags.tree_restored) return;
+    commit(function () {
+      save.prestige += 1;
+      save.blessing += 12;
+      save.gold = 200 + save.prestige * 50;
+      save.tickets = Math.max(5, Math.floor(save.tickets * 0.3));
+      save.xp = 0;
+      save.level = 1;
+      save.dungeonClears = {};
+      save.pity = 0;
+      save.pityUr = 0;
+      save.seeds = Math.floor(save.seeds * 0.2);
+      save.storyNode = "intro";
+    }, "あたらしいあさ");
+    return;
+  }
+  if (act === "calendar") {
+    if (save.calendarClaimed >= 28 || save.flags["cal_" + jstDate()]) { showToast("きょうは受けとった"); return; }
+    const rew = DATA.CAL[save.calendarClaimed];
+    commit(function () {
+      save.calendarClaimed += 1;
+      flag("cal_" + jstDate());
+      addGold(rew.gold);
+      save.tickets += rew.tickets;
+      save.starDust += rew.dust;
+    }, "カレンダー " + rew.gold + "G");
+    return;
+  }
+  if (act === "daily") {
+    const id = b.dataset.id;
+    const def = DATA.DAILY.find(function (d) { return d.id === id; });
+    const start = save.daily[id + "_start"] || 0;
+    const p = Math.max(0, (save.stats[def.key] || 0) - start);
+    if (save.daily[id] === 1 || p < def.need) return;
+    commit(function () {
+      save.daily[id] = 1;
+      addGold(def.gold);
+      save.tickets += def.tickets;
+    }, "うけとった");
+    return;
+  }
+  if (act === "code") {
+    const box = document.getElementById("codebox");
+    const key = (box && box.value || "").trim();
+    const found = DATA.CODES[key] || DATA.CODES[key.toUpperCase()];
+    const used = DATA.CODES[key] ? key : key.toUpperCase();
+    if (!found) { showToast("ことばが違うみたい。"); return; }
+    if (save.codes.indexOf(used) >= 0) { showToast("もう使ったよ。"); return; }
+    commit(function () {
+      save.codes.push(used);
+      save.secrets.push(used);
+      if (found.gold) addGold(found.gold);
+      if (found.tickets) save.tickets += found.tickets;
+      if (found.dust) save.starDust += found.dust;
+      if (found.flag) flag(found.flag);
+      if (found.unit) {
+        const cur = save.ownedUnits[found.unit] || { copies: 0, lb: 0 };
+        cur.copies += 1;
+        save.ownedUnits[found.unit] = cur;
+      }
+      if (used === "DOPASTAR") flag("secret_gacha");
+    }, "ひみつがひらいた！");
+    return;
+  }
+  if (act === "again") { inArena = true; screen = "arena"; render(); return; }
+  if (act === "closemodal") { newEnds = []; paintModal(); return; }
+}
+document.addEventListener("click", onClick);
+document.addEventListener("change", function (e) {
+  const t = e.target;
+  if (t.dataset && t.dataset.set) {
+    save.settings[t.dataset.set] = Number(t.value);
+    persist();
+  }
+  if (t.dataset && t.dataset.act === "shake") {
+    save.settings.shake = t.checked;
+    persist();
+  }
+  if (t.id === "namebox") {
+    save.playerName = t.value.slice(0, 12) || "ホシカ";
+    sync();
+    if (!inArena) render();
+  }
+});
+document.addEventListener("input", function (e) {
+  const t = e.target;
+  if (t.dataset && t.dataset.set) {
+    save.settings[t.dataset.set] = Number(t.value);
+    persist();
+  }
+});
+
+setInterval(function () {
+  if (!booted) return;
+  save.stats.playTime += 1;
+  if (save.stats.playTime % 20 === 0) {
+    const before = newEnds.length;
+    sync();
+    if (!inArena && newEnds.length && newEnds.length !== before) render();
+  }
+}, 1000);
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "hidden") persist();
+});
+window.addEventListener("pagehide", persist);
+
+existed = !!localStorage.getItem(MAIN);
+render();
+
+</script>
+</body>
+</html>
